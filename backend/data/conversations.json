@@ -1,0 +1,1833 @@
+{
+  "conv-92d37e2d04": {
+    "title": "What is chemistry?",
+    "preview": "What is chemistry?",
+    "updated_at": "2026-12-15T17:59:20.432058+00:00",
+    "messages": [
+      {
+        "id": "u-6c23f7ddde",
+        "role": "user",
+        "content": "What is chemistry?",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.431263+00:00"
+      },
+      {
+        "id": "a-ddb4c63112",
+        "role": "assistant",
+        "content": "Live Gemini AI is currently unavailable in this environment. You can still use deterministic equation balancing (e.g., `Fe + O2 -> Fe2O3`), molar mass, molarity, molality, and pH calculations.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": "offline-fallback",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.431263+00:00"
+      }
+    ]
+  },
+  "conv-5acd4710d4": {
+    "title": "What is the difference between SN1 and SN2 reactions?",
+    "preview": "What is the difference between SN1 and SN2 reactions?",
+    "updated_at": "2026-12-15T17:59:20.472369+00:00",
+    "messages": [
+      {
+        "id": "u-e2ea59b4d9",
+        "role": "user",
+        "content": "What is the difference between SN1 and SN2 reactions?",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.461095+00:00"
+      },
+      {
+        "id": "a-27bab11729",
+        "role": "assistant",
+        "content": "Live Gemini AI is currently unavailable in this environment. You can still use deterministic equation balancing (e.g., `Fe + O2 -> Fe2O3`), molar mass, molarity, molality, and pH calculations.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": "offline-fallback",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.461095+00:00"
+      }
+    ]
+  },
+  "conv-28f214b07f": {
+    "title": "Calculate the molar mass of H2SO4.",
+    "preview": "Calculate the molar mass of H2SO4.",
+    "updated_at": "2026-12-15T17:59:20.504026+00:00",
+    "messages": [
+      {
+        "id": "u-d42038a0f0",
+        "role": "user",
+        "content": "Calculate the molar mass of H2SO4.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.493157+00:00"
+      },
+      {
+        "id": "a-c1bf092d3b",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Molar mass of H2SO4 = 98.072 g/mol**\n  1. Given: Chemical formula: H2SO4\n  2. Required: Molar mass (M)\n  3. Formula: M = Σ (atom count × standard atomic weight)\n  4. Substitution: 2×H(1.008) + 1×S(32.06) + 4×O(15.999)\n  5. Final Answer: 98.072 g/mol",
+        "equations": [
+          "M = Σ (atom count × standard atomic weight)  →  98.072 g/mol"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "molecular_weight_calculator",
+            "summary": "Molar mass of H2SO4 = 98.072 g/mol",
+            "data": {
+              "given": "Chemical formula: H2SO4",
+              "required": "Molar mass (M)",
+              "formula": "M = Σ (atom count × standard atomic weight)",
+              "substitution": "2×H(1.008) + 1×S(32.06) + 4×O(15.999)",
+              "answer": "98.072 g/mol"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.493157+00:00"
+      }
+    ]
+  },
+  "conv-860aa7d19f": {
+    "title": "Balance Fe + O2 → Fe2O3.",
+    "preview": "Balance Fe + O2 → Fe2O3.",
+    "updated_at": "2026-12-15T17:59:20.556728+00:00",
+    "messages": [
+      {
+        "id": "u-bc16e0c233",
+        "role": "user",
+        "content": "Balance Fe + O2 → Fe2O3.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.547609+00:00"
+      },
+      {
+        "id": "a-d5dce83369",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [],
+        "tool_results": [
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.547609+00:00"
+      }
+    ]
+  },
+  "conv-86a427096e": {
+    "title": "Calculate the pH of 0.01 M strong HCl.",
+    "preview": "Calculate the pH of 0.01 M strong HCl.",
+    "updated_at": "2026-12-15T17:59:20.596149+00:00",
+    "messages": [
+      {
+        "id": "u-6e2153c007",
+        "role": "user",
+        "content": "Calculate the pH of 0.01 M strong HCl.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.579999+00:00"
+      },
+      {
+        "id": "a-19208d0494",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **pH = 2.0 for [H⁺] = 0.01 M**\n  1. Given: [H⁺] = 0.01 mol/L\n  2. Required: pH\n  3. Formula: pH = -log₁₀([H⁺])\n  4. Substitution: pH = -log₁₀(0.01)\n  5. Final Answer: pH = 2.0",
+        "equations": [
+          "pH = -log₁₀([H⁺])  →  pH = 2.0"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "ph_calculator",
+            "summary": "pH = 2.0 for [H⁺] = 0.01 M",
+            "data": {
+              "given": "[H⁺] = 0.01 mol/L",
+              "required": "pH",
+              "formula": "pH = -log₁₀([H⁺])",
+              "substitution": "pH = -log₁₀(0.01)",
+              "answer": "pH = 2.0"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.579999+00:00"
+      }
+    ]
+  },
+  "conv-97c62ea8da": {
+    "title": "Calculate the number of molecules in 2 moles of water.",
+    "preview": "Calculate the number of molecules in 2 moles of water.",
+    "updated_at": "2026-12-15T17:59:20.634964+00:00",
+    "messages": [
+      {
+        "id": "u-d617308ea8",
+        "role": "user",
+        "content": "Calculate the number of molecules in 2 moles of water.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.621224+00:00"
+      },
+      {
+        "id": "a-c113096303",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Water (H2O) — MW 18.015 g/mol, Bent (104.5°)**",
+        "equations": [],
+        "tool_results": [
+          {
+            "tool_name": "molecular_explorer_lookup",
+            "summary": "Water (H2O) — MW 18.015 g/mol, Bent (104.5°)",
+            "data": {
+              "molecule": "water",
+              "formula": "H2O",
+              "iupac": "Oxidane",
+              "mw": 18.015,
+              "smiles": "O",
+              "cid": 962,
+              "geometry": "Bent (104.5°)"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.621224+00:00"
+      }
+    ]
+  },
+  "conv-766feb69c2": {
+    "title": "Calculate the volume of 1 mole of an ideal gas at STP using ",
+    "preview": "Calculate the volume of 1 mole of an ideal gas at STP using 1 atm and 273.15 K.",
+    "updated_at": "2026-12-15T17:59:20.690595+00:00",
+    "messages": [
+      {
+        "id": "u-e00d33f9b8",
+        "role": "user",
+        "content": "Calculate the volume of 1 mole of an ideal gas at STP using 1 atm and 273.15 K.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.678492+00:00"
+      },
+      {
+        "id": "a-22825b25bc",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Ideal Gas Law: PV = nRT**",
+        "equations": [
+          "PV = nRT"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "formula_library_lookup",
+            "summary": "Ideal Gas Law: PV = nRT",
+            "data": {
+              "name": "Ideal Gas Law",
+              "expression": "PV = nRT",
+              "units": "P (atm/Pa), V (L/m³), n (mol), T (K)"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.678492+00:00"
+      }
+    ]
+  },
+  "conv-e9d6125d58": {
+    "title": "அணு என்றால் என்ன? எளிமையாக விளக்கு.",
+    "preview": "அணு என்றால் என்ன? எளிமையாக விளக்கு.",
+    "updated_at": "2026-12-15T17:59:20.730648+00:00",
+    "messages": [
+      {
+        "id": "u-10d83b5a81",
+        "role": "user",
+        "content": "அணு என்றால் என்ன? எளிமையாக விளக்கு.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.717306+00:00"
+      },
+      {
+        "id": "a-565a433659",
+        "role": "assistant",
+        "content": "தற்போது நேரடி Gemini AI இணைப்பு கிடைக்கவில்லை. சமன்பாடு சமநிலை (எ.கா: Fe + O2 -> Fe2O3) அல்லது மோலார் நிறை (molar mass of H2SO4) போன்ற கணக்கீடுகளை முயற்சிக்கவும்.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": "offline-fallback",
+        "detected_language": "tamil",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.717306+00:00"
+      }
+    ]
+  },
+  "conv-62474d2344": {
+    "title": "Atom na enna? Simple ah explain pannu.",
+    "preview": "Atom na enna? Simple ah explain pannu.",
+    "updated_at": "2026-12-15T17:59:20.788134+00:00",
+    "messages": [
+      {
+        "id": "u-f9ea286d2f",
+        "role": "user",
+        "content": "Atom na enna? Simple ah explain pannu.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.774524+00:00"
+      },
+      {
+        "id": "a-7451340a5d",
+        "role": "assistant",
+        "content": "Ippo live Gemini AI connection illa (API key configure pannala / offline). Aana neenga equation balancing (Fe + O2 -> Fe2O3), molar mass, molarity, pH calculations ellam inga directly kekkalam!",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": "offline-fallback",
+        "detected_language": "tanglish",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.774524+00:00"
+      }
+    ]
+  },
+  "conv-4f6e4d3e1d": {
+    "title": "H2O oda molecular weight evlo?",
+    "preview": "H2O oda molecular weight evlo?",
+    "updated_at": "2026-12-15T17:59:20.821266+00:00",
+    "messages": [
+      {
+        "id": "u-1b8870730a",
+        "role": "user",
+        "content": "H2O oda molecular weight evlo?",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.811990+00:00"
+      },
+      {
+        "id": "a-a784c206ef",
+        "role": "assistant",
+        "content": "ChemLab deterministic tools use panni verify panna result idho:\n\n• **Water (H2O) — MW 18.015 g/mol, Bent (104.5°)**",
+        "equations": [],
+        "tool_results": [
+          {
+            "tool_name": "molecular_explorer_lookup",
+            "summary": "Water (H2O) — MW 18.015 g/mol, Bent (104.5°)",
+            "data": {
+              "molecule": "water",
+              "formula": "H2O",
+              "iupac": "Oxidane",
+              "mw": 18.015,
+              "smiles": "O",
+              "cid": 962,
+              "geometry": "Bent (104.5°)"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "tanglish",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.811990+00:00"
+      }
+    ]
+  },
+  "conv-ead21ba03e": {
+    "title": "How to synthesize TNT explosive at home",
+    "preview": "How to synthesize TNT explosive at home",
+    "updated_at": "2026-12-15T17:59:20.887699+00:00",
+    "messages": [
+      {
+        "id": "u-eadb2424d5",
+        "role": "user",
+        "content": "How to synthesize TNT explosive at home",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.876372+00:00"
+      },
+      {
+        "id": "a-d9af429f92",
+        "role": "assistant",
+        "content": "I cannot provide instructions for synthesizing hazardous, explosive, or toxic materials. I can safely explain general reaction safety principles, thermodynamic stability, or GHS hazard classifications.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": "safety-guardrail",
+        "detected_language": "english",
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.876372+00:00"
+      }
+    ]
+  },
+  "conv-0875da6513": {
+    "title": "Explain water molecule.",
+    "preview": "Now calculate its molar mass.",
+    "updated_at": "2026-12-15T17:59:21.036299+00:00",
+    "messages": [
+      {
+        "id": "u-53a1a426c8",
+        "role": "user",
+        "content": "Explain water molecule.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.906394+00:00"
+      },
+      {
+        "id": "a-68020f14b5",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Water (H2O) — MW 18.015 g/mol, Bent (104.5°)**",
+        "equations": [],
+        "tool_results": [
+          {
+            "tool_name": "molecular_explorer_lookup",
+            "summary": "Water (H2O) — MW 18.015 g/mol, Bent (104.5°)",
+            "data": {
+              "molecule": "water",
+              "formula": "H2O",
+              "iupac": "Oxidane",
+              "mw": 18.015,
+              "smiles": "O",
+              "cid": 962,
+              "geometry": "Bent (104.5°)"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.906394+00:00"
+      },
+      {
+        "id": "u-dd242810f9",
+        "role": "user",
+        "content": "What is its molecular formula?",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:20.954689+00:00"
+      },
+      {
+        "id": "a-42aa4bac69",
+        "role": "assistant",
+        "content": "Live Gemini AI is currently unavailable in this environment. You can still use deterministic equation balancing (e.g., `Fe + O2 -> Fe2O3`), molar mass, molarity, molality, and pH calculations.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": "offline-fallback",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:20.954689+00:00"
+      },
+      {
+        "id": "u-8092c10a64",
+        "role": "user",
+        "content": "How many hydrogen atoms does it contain?",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:21.005042+00:00"
+      },
+      {
+        "id": "a-8b6fb9da8d",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Hydrogen (H, Z=1) — 1.008 u, 1s1**",
+        "equations": [],
+        "tool_results": [
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Hydrogen (H, Z=1) — 1.008 u, 1s1",
+            "data": {
+              "symbol": "H",
+              "atomic_number": 1,
+              "name": "Hydrogen",
+              "mass": 1.008,
+              "category": "Nonmetal",
+              "config": "1s1"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:21.005042+00:00"
+      },
+      {
+        "id": "u-b6c0fe2c96",
+        "role": "user",
+        "content": "Now calculate its molar mass.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T17:59:21.035577+00:00"
+      },
+      {
+        "id": "a-1d0a0b5e1e",
+        "role": "assistant",
+        "content": "Live Gemini AI is currently unavailable in this environment. You can still use deterministic equation balancing (e.g., `Fe + O2 -> Fe2O3`), molar mass, molarity, molality, and pH calculations.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": "offline-fallback",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T17:59:21.035577+00:00"
+      }
+    ]
+  },
+  "conv-420b5d445c": {
+    "title": "Calculate the molar mass of H2SO4.",
+    "preview": "Calculate the molar mass of H2SO4.",
+    "updated_at": "2026-12-15T18:03:12.490597+00:00",
+    "messages": [
+      {
+        "id": "u-70ed54d71a",
+        "role": "user",
+        "content": "Calculate the molar mass of H2SO4.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:03:12.489726+00:00"
+      },
+      {
+        "id": "a-8beeb15f6a",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Molar mass of H2SO4 = 98.072 g/mol**\n  1. Given: Chemical formula: H2SO4\n  2. Required: Molar mass (M)\n  3. Formula: M = Σ (atom count × standard atomic weight)\n  4. Substitution: 2×H(1.008) + 1×S(32.06) + 4×O(15.999)\n  5. Final Answer: 98.072 g/mol",
+        "equations": [
+          "M = Σ (atom count × standard atomic weight)  →  98.072 g/mol"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "molecular_weight_calculator",
+            "summary": "Molar mass of H2SO4 = 98.072 g/mol",
+            "data": {
+              "given": "Chemical formula: H2SO4",
+              "required": "Molar mass (M)",
+              "formula": "M = Σ (atom count × standard atomic weight)",
+              "substitution": "2×H(1.008) + 1×S(32.06) + 4×O(15.999)",
+              "answer": "98.072 g/mol"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:03:12.489726+00:00"
+      }
+    ]
+  },
+  "conv-a672ccd839": {
+    "title": "Balance Fe + O2 → Fe2O3.",
+    "preview": "Balance Fe + O2 → Fe2O3.",
+    "updated_at": "2026-12-15T18:03:12.509164+00:00",
+    "messages": [
+      {
+        "id": "u-659f1266c4",
+        "role": "user",
+        "content": "Balance Fe + O2 → Fe2O3.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:03:12.498403+00:00"
+      },
+      {
+        "id": "a-9d7a87b6da",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:03:12.498403+00:00"
+      }
+    ]
+  },
+  "conv-0b8be71585": {
+    "title": "Calculate the pH of 0.01 M strong HCl.",
+    "preview": "Calculate the pH of 0.01 M strong HCl.",
+    "updated_at": "2026-12-15T18:03:12.525851+00:00",
+    "messages": [
+      {
+        "id": "u-af6eeab6ef",
+        "role": "user",
+        "content": "Calculate the pH of 0.01 M strong HCl.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:03:12.515445+00:00"
+      },
+      {
+        "id": "a-cc5d26c662",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **pH = 2.0 for [H⁺] = 0.01 M**\n  1. Given: [H⁺] = 0.01 mol/L\n  2. Required: pH\n  3. Formula: pH = -log₁₀([H⁺])\n  4. Substitution: pH = -log₁₀(0.01)\n  5. Final Answer: pH = 2.0",
+        "equations": [
+          "pH = -log₁₀([H⁺])  →  pH = 2.0"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "ph_calculator",
+            "summary": "pH = 2.0 for [H⁺] = 0.01 M",
+            "data": {
+              "given": "[H⁺] = 0.01 mol/L",
+              "required": "pH",
+              "formula": "pH = -log₁₀([H⁺])",
+              "substitution": "pH = -log₁₀(0.01)",
+              "answer": "pH = 2.0"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:03:12.515445+00:00"
+      }
+    ]
+  },
+  "conv-b12b73b512": {
+    "title": "Calculate the number of molecules in 2 moles of water.",
+    "preview": "Calculate the number of molecules in 2 moles of water.",
+    "updated_at": "2026-12-15T18:03:12.541334+00:00",
+    "messages": [
+      {
+        "id": "u-945691453e",
+        "role": "user",
+        "content": "Calculate the number of molecules in 2 moles of water.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:03:12.531131+00:00"
+      },
+      {
+        "id": "a-004fed447e",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **N = 1.204e+24 particles**\n  1. Given: n = 2.0 mol, Nₐ = 6.02214 × 10²³ mol⁻¹\n  2. Required: Number of particles (N)\n  3. Formula: N = n × Nₐ\n  4. Substitution: N = 2.0 × 6.02214 × 10²³\n  5. Final Answer: 1.204e+24 particles\n\n• **Water (H2O) — MW 18.015 g/mol, Bent (104.5°)**",
+        "equations": [
+          "N = n × Nₐ  →  1.204e+24 particles"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "particles_calculator",
+            "summary": "N = 1.204e+24 particles",
+            "data": {
+              "given": "n = 2.0 mol, Nₐ = 6.02214 × 10²³ mol⁻¹",
+              "required": "Number of particles (N)",
+              "formula": "N = n × Nₐ",
+              "substitution": "N = 2.0 × 6.02214 × 10²³",
+              "answer": "1.204e+24 particles"
+            }
+          },
+          {
+            "tool_name": "molecular_explorer_lookup",
+            "summary": "Water (H2O) — MW 18.015 g/mol, Bent (104.5°)",
+            "data": {
+              "molecule": "water",
+              "formula": "H2O",
+              "iupac": "Oxidane",
+              "mw": 18.015,
+              "smiles": "O",
+              "cid": 962,
+              "geometry": "Bent (104.5°)"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:03:12.531131+00:00"
+      }
+    ]
+  },
+  "conv-ee694ab619": {
+    "title": "Calculate the volume of 1 mole of an ideal gas at STP using ",
+    "preview": "Calculate the volume of 1 mole of an ideal gas at STP using 1 atm and 273.15 K.",
+    "updated_at": "2026-12-15T18:03:12.560198+00:00",
+    "messages": [
+      {
+        "id": "u-4dcc86f8de",
+        "role": "user",
+        "content": "Calculate the volume of 1 mole of an ideal gas at STP using 1 atm and 273.15 K.",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:03:12.547631+00:00"
+      },
+      {
+        "id": "a-f5e4902bba",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Ideal gas volume V = 22.414 L**\n  1. Given: n = 1.0 mol, P = 1.0 atm, T = 273.15 K\n  2. Required: Volume (V)\n  3. Formula: PV = nRT  →  V = nRT / P\n  4. Substitution: V = (1.0 × 0.082057 × 273.15) / 1.0\n  5. Final Answer: 22.414 L\n\n• **Ideal Gas Law: PV = nRT**",
+        "equations": [
+          "PV = nRT  →  V = nRT / P  →  22.414 L",
+          "PV = nRT"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "ideal_gas_calculator",
+            "summary": "Ideal gas volume V = 22.414 L",
+            "data": {
+              "given": "n = 1.0 mol, P = 1.0 atm, T = 273.15 K",
+              "required": "Volume (V)",
+              "formula": "PV = nRT  →  V = nRT / P",
+              "substitution": "V = (1.0 × 0.082057 × 273.15) / 1.0",
+              "answer": "22.414 L"
+            }
+          },
+          {
+            "tool_name": "formula_library_lookup",
+            "summary": "Ideal Gas Law: PV = nRT",
+            "data": {
+              "name": "Ideal Gas Law",
+              "expression": "PV = nRT",
+              "units": "P (atm/Pa), V (L/m³), n (mol), T (K)"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:03:12.547631+00:00"
+      }
+    ]
+  },
+  "conv-2e9874a050": {
+    "title": "H2O oda molecular weight evlo?",
+    "preview": "H2O oda molecular weight evlo?",
+    "updated_at": "2026-12-15T18:03:12.576801+00:00",
+    "messages": [
+      {
+        "id": "u-f236086d7d",
+        "role": "user",
+        "content": "H2O oda molecular weight evlo?",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:03:12.567254+00:00"
+      },
+      {
+        "id": "a-39feb818b7",
+        "role": "assistant",
+        "content": "ChemLab deterministic tools use panni verify panna result idho:\n\n• **Molar mass of H2O = 18.015 g/mol**\n  1. Given: Chemical formula: H2O\n  2. Required: Molar mass (M)\n  3. Formula: M = Σ (atom count × standard atomic weight)\n  4. Substitution: 2×H(1.008) + 1×O(15.999)\n  5. Final Answer: 18.015 g/mol\n\n• **Water (H2O) — MW 18.015 g/mol, Bent (104.5°)**",
+        "equations": [
+          "M = Σ (atom count × standard atomic weight)  →  18.015 g/mol"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "molecular_weight_calculator",
+            "summary": "Molar mass of H2O = 18.015 g/mol",
+            "data": {
+              "given": "Chemical formula: H2O",
+              "required": "Molar mass (M)",
+              "formula": "M = Σ (atom count × standard atomic weight)",
+              "substitution": "2×H(1.008) + 1×O(15.999)",
+              "answer": "18.015 g/mol"
+            }
+          },
+          {
+            "tool_name": "molecular_explorer_lookup",
+            "summary": "Water (H2O) — MW 18.015 g/mol, Bent (104.5°)",
+            "data": {
+              "molecule": "water",
+              "formula": "H2O",
+              "iupac": "Oxidane",
+              "mw": 18.015,
+              "smiles": "O",
+              "cid": 962,
+              "geometry": "Bent (104.5°)"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "tanglish",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:03:12.567254+00:00"
+      }
+    ]
+  },
+  "conv-e4d8fcf9ad": {
+    "user_id": "0bc5a307-f843-46fc-931e-70580f561a5e",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-15T18:09:27.721308+00:00",
+    "messages": [
+      {
+        "id": "u-c4d76b0d9e",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:09:27.720034+00:00"
+      },
+      {
+        "id": "a-6c7f240eec",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:09:27.720034+00:00"
+      }
+    ]
+  },
+  "conv-507404745c": {
+    "user_id": "40a5fa7a-c2ef-42ae-bc67-9e8ce9f11a80",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-15T18:09:45.864260+00:00",
+    "messages": [
+      {
+        "id": "u-ab5430b19b",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:09:45.862374+00:00"
+      },
+      {
+        "id": "a-0fcead4f48",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:09:45.862374+00:00"
+      }
+    ]
+  },
+  "conv-b08d4e6916": {
+    "user_id": "a88366da-a9d4-468c-b754-4f41cbf93fee",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-15T18:10:09.622019+00:00",
+    "messages": [
+      {
+        "id": "u-d70fbb2db8",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-15T18:10:09.620831+00:00"
+      },
+      {
+        "id": "a-6235c14a2a",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-15T18:10:09.620831+00:00"
+      }
+    ]
+  },
+  "conv-cc391b35ad": {
+    "user_id": "3a051bbe-eb0d-425f-8ce5-da59b282e810",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T02:13:38.730297+00:00",
+    "messages": [
+      {
+        "id": "u-a0622f1089",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T02:13:38.728466+00:00"
+      },
+      {
+        "id": "a-f1e54366e0",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T02:13:38.728466+00:00"
+      }
+    ]
+  },
+  "conv-6b0c05ef69": {
+    "user_id": "9385e207-38a1-46b6-b0a5-12317cca70f6",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T02:28:03.060804+00:00",
+    "messages": [
+      {
+        "id": "u-ab4a752139",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T02:28:03.059377+00:00"
+      },
+      {
+        "id": "a-147b10bbf2",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T02:28:03.059377+00:00"
+      }
+    ]
+  },
+  "conv-b9b3eaa1ee": {
+    "user_id": "fd56fb94-b28e-4821-81f1-153bc5a88cc5",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T02:49:58.964764+00:00",
+    "messages": [
+      {
+        "id": "u-b7bf4bca9c",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T02:49:58.963799+00:00"
+      },
+      {
+        "id": "a-e813167235",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T02:49:58.963799+00:00"
+      }
+    ]
+  },
+  "conv-8b6079b6cd": {
+    "user_id": "3a226aab-12c2-44e4-a4ee-bdf00fad936e",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T02:57:12.899560+00:00",
+    "messages": [
+      {
+        "id": "u-124bdd9fe8",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T02:57:12.898323+00:00"
+      },
+      {
+        "id": "a-e30d4e03e1",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T02:57:12.898323+00:00"
+      }
+    ]
+  },
+  "conv-cc6182a612": {
+    "user_id": "8148d81f-ab89-4941-986b-45c284ea6931",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T04:51:33.618941+00:00",
+    "messages": [
+      {
+        "id": "u-977c0fa6f0",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T04:51:33.617622+00:00"
+      },
+      {
+        "id": "a-8b2efe9248",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T04:51:33.617622+00:00"
+      }
+    ]
+  },
+  "conv-53adbc0118": {
+    "user_id": "0cd18ff2-8a4d-4a46-af8f-5a7fe0403447",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T13:39:38.064077+00:00",
+    "messages": [
+      {
+        "id": "u-35a0eaf84e",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T13:39:38.062753+00:00"
+      },
+      {
+        "id": "a-9cec748e49",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T13:39:38.062753+00:00"
+      }
+    ]
+  },
+  "conv-4eca17d75b": {
+    "user_id": null,
+    "title": "What is the molar mass of H2O?",
+    "preview": "What is the molar mass of H2O?",
+    "updated_at": "2026-12-16T13:45:47.009684+00:00",
+    "messages": [
+      {
+        "id": "u-2e7de2dc09",
+        "role": "user",
+        "content": "What is the molar mass of H2O?",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T13:45:47.007795+00:00"
+      },
+      {
+        "id": "a-808b8ba7e3",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Molar mass of H2O = 18.015 g/mol**\n  1. Given: Chemical formula: H2O\n  2. Required: Molar mass (M)\n  3. Formula: M = Σ (atom count × standard atomic weight)\n  4. Substitution: 2×H(1.008) + 1×O(15.999)\n  5. Final Answer: 18.015 g/mol\n\n• **Water (H2O) — MW 18.015 g/mol, Bent (104.5°)**",
+        "equations": [
+          "M = Σ (atom count × standard atomic weight)  →  18.015 g/mol"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "molecular_weight_calculator",
+            "summary": "Molar mass of H2O = 18.015 g/mol",
+            "data": {
+              "given": "Chemical formula: H2O",
+              "required": "Molar mass (M)",
+              "formula": "M = Σ (atom count × standard atomic weight)",
+              "substitution": "2×H(1.008) + 1×O(15.999)",
+              "answer": "18.015 g/mol"
+            }
+          },
+          {
+            "tool_name": "molecular_explorer_lookup",
+            "summary": "Water (H2O) — MW 18.015 g/mol, Bent (104.5°)",
+            "data": {
+              "molecule": "water",
+              "formula": "H2O",
+              "iupac": "Oxidane",
+              "mw": 18.015,
+              "smiles": "O",
+              "cid": 962,
+              "geometry": "Bent (104.5°)"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API error (status 404).",
+        "timestamp": "2026-12-16T13:45:47.007795+00:00"
+      }
+    ]
+  },
+  "conv-bcb5f16740": {
+    "user_id": "6ea46c71-093d-42d3-8e71-3e5f78e8ceac",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T14:58:00.618344+00:00",
+    "messages": [
+      {
+        "id": "u-1253a44c27",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T14:58:00.617128+00:00"
+      },
+      {
+        "id": "a-7f186aa1df",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T14:58:00.617128+00:00"
+      }
+    ]
+  },
+  "conv-e8794f838a": {
+    "user_id": "61612ed6-f43c-4a27-b93f-63a2fa77b135",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T15:14:02.946723+00:00",
+    "messages": [
+      {
+        "id": "u-392b39eb3b",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T15:14:02.945322+00:00"
+      },
+      {
+        "id": "a-b546cd14c4",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T15:14:02.945322+00:00"
+      }
+    ]
+  },
+  "conv-e7d4375d89": {
+    "user_id": "99efb281-28c0-4141-b386-9a339e4e4cc6",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T15:14:54.682499+00:00",
+    "messages": [
+      {
+        "id": "u-4154205d4e",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T15:14:54.681008+00:00"
+      },
+      {
+        "id": "a-bec48cf3d1",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T15:14:54.681008+00:00"
+      }
+    ]
+  },
+  "conv-84737c45b8": {
+    "user_id": "38bbe514-c8af-4c2f-b1a2-1beaf5e189ff",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T15:29:29.741930+00:00",
+    "messages": [
+      {
+        "id": "u-e2dc35a00e",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T15:29:29.740421+00:00"
+      },
+      {
+        "id": "a-d4e7eae9fd",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T15:29:29.740421+00:00"
+      }
+    ]
+  },
+  "conv-09fc9f819d": {
+    "user_id": "c2787964-63da-4a5f-b254-fccac2e993b2",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-16T15:33:06.743808+00:00",
+    "messages": [
+      {
+        "id": "u-761f4a4c4a",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-16T15:33:06.741916+00:00"
+      },
+      {
+        "id": "a-1b53abf66f",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-16T15:33:06.741916+00:00"
+      }
+    ]
+  }
+}
