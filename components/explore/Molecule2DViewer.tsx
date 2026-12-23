@@ -19,17 +19,29 @@ interface Molecule2DViewerProps {
 const ELEMENT_COLORS: Record<string, string> = {
   C: '#22D3EE',
   H: '#CBD5E1',
+  D: '#94A3B8',
   N: '#60A5FA',
   O: '#FB7185',
   S: '#FBBF24',
   P: '#F59E0B',
+  F: '#A3E635',
   Cl: '#34D399',
+  Br: '#FB923C',
+  I: '#C084FC',
+  B: '#F472B6',
+  Fe: '#F97316',
+  Pt: '#94A3B8',
+  Na: '#A78BFA',
+  K: '#A78BFA',
+  Cu: '#F59E0B',
+  Zn: '#60A5FA',
+  Xe: '#38BDF8',
 };
 
 export function Molecule2DViewer({ molecule }: Molecule2DViewerProps) {
   const { theme } = useChemLabTheme();
   const [canvasWidth, setCanvasWidth] = useState(320);
-  const canvasHeight = 250;
+  const canvasHeight = 290;
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -144,8 +156,8 @@ export function Molecule2DViewer({ molecule }: Molecule2DViewerProps) {
           styles.canvas,
           {
             height: canvasHeight,
-            backgroundColor: theme.colors.backgroundSecondary,
-            borderColor: theme.colors.glassBorder,
+            backgroundColor: theme.mode === 'dark' ? '#081426' : theme.colors.backgroundSecondary,
+            borderColor: 'rgba(34, 211, 238, 0.30)',
           },
         ]}>
         {/* Bonds */}
@@ -182,7 +194,28 @@ export function Molecule2DViewer({ molecule }: Molecule2DViewerProps) {
                 justifyContent: 'center',
                 transform: [{ rotate: `${angleDeg}deg` }],
               }}>
-              {bond.order === 2 ? (
+              {bond.order === 3 ? (
+                <View style={{ width: '100%', gap: 2.5 }}>
+                  <View
+                    style={{
+                      height: 2,
+                      backgroundColor: isSelected ? theme.colors.primary : theme.colors.textSecondary,
+                    }}
+                  />
+                  <View
+                    style={{
+                      height: 2,
+                      backgroundColor: isSelected ? theme.colors.primary : theme.colors.textSecondary,
+                    }}
+                  />
+                  <View
+                    style={{
+                      height: 2,
+                      backgroundColor: isSelected ? theme.colors.primary : theme.colors.textSecondary,
+                    }}
+                  />
+                </View>
+              ) : bond.order === 2 ? (
                 <View style={{ width: '100%', gap: 4 }}>
                   <View
                     style={{

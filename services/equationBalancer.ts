@@ -7,6 +7,7 @@ export interface ParsedSpecies {
   raw: string;
   formula: string;
   atoms: Record<string, number>;
+  charge: number;
 }
 
 export interface BalanceStep {
@@ -21,6 +22,7 @@ export interface BalanceResult {
   balancedEquation: string;
   elements: string[];
   atomCheck: { element: string; lhs: number; rhs: number }[];
+  chargeCheck?: { lhs: number; rhs: number };
   steps: BalanceStep[];
 }
 
@@ -72,13 +74,60 @@ function divFrac(a: Fraction, b: Fraction): Fraction {
   return normFrac(a.n * b.d, a.d * b.n);
 }
 
-export function parseChemicalFormula(rawInput: string): Record<string, number> | null {
-  // Strip leading stoichiometric coefficient if user typed one (e.g. "2H2O")
+export function parseChemicalSpecies(
+  rawInput: string
+): { atoms: Record<string, number>; charge: number; formula: string } | null {
   const cleaned = rawInput.trim().replace(/^[0-9]+\s*/, '').replace(/\s+/g, '');
   if (!cleaned) return null;
 
-  // Strip state labels like (g), (l), (s), (aq) at end
-  const formula = cleaned.replace(/\((aq|s|l|g)\)$/i, '');
+  const withoutState = cleaned.replace(/\((aq|s|l|g)\)$/i, '');
+  if (!withoutState) return null;
+
+  const normSup = withoutState
+    .replace(/⁰/g, '0')
+    .replace(/¹/g, '1')
+    .replace(/²/g, '2')
+    .replace(/³/g, '3')
+    .replace(/⁴/g, '4')
+    .replace(/⁵/g, '5')
+    .replace(/⁶/g, '6')
+    .replace(/⁷/g, '7')
+    .replace(/⁸/g, '8')
+    .replace(/⁹/g, '9')
+    .replace(/⁺/g, '+')
+    .replace(/⁻/g, '-');
+
+  let formula = normSup;
+  let charge = 0;
+
+  if (normSup === 'e-' || normSup === 'e^-') {
+    return { atoms: {}, charge: -1, formula: 'e⁻' };
+  }
+
+  const caretCharge = normSup.match(/^(.*?)\^([0-9]*)([+-])$/);
+  if (caretCharge) {
+    formula = caretCharge[1];
+    const mag = caretCharge[2] ? parseInt(caretCharge[2], 10) : 1;
+    charge = caretCharge[3] === '+' ? mag : -mag;
+  } else {
+    const trailingSign = normSup.match(/^(.*?)([0-9]*)([+-])$/);
+    if (trailingSign) {
+      const base = trailingSign[1];
+      const digits = trailingSign[2];
+      const sign = trailingSign[3] === '+' ? 1 : -1;
+      if (digits === '') {
+        formula = base;
+        charge = sign;
+      } else if (/^[A-Z][a-z]?$/.test(base)) {
+        formula = base;
+        charge = parseInt(digits, 10) * sign;
+      } else {
+        formula = base + digits;
+        charge = sign;
+      }
+    }
+  }
+
   if (!formula) return null;
 
   const stack: Record<string, number>[] = [{}];
@@ -129,7 +178,14 @@ export function parseChemicalFormula(rawInput: string): Record<string, number> |
 
   if (stack.length !== 1) return null;
   const result = stack[0];
-  return Object.keys(result).length > 0 ? result : null;
+  if (Object.keys(result).length === 0 && charge === 0) return null;
+  return { atoms: result, charge, formula: withoutState };
+}
+
+export function parseChemicalFormula(rawInput: string): Record<string, number> | null {
+  const parsed = parseChemicalSpecies(rawInput);
+  if (!parsed || Object.keys(parsed.atoms).length === 0) return null;
+  return parsed.atoms;
 }
 
 export function balanceChemicalEquation(input: string): EquationBalanceOutcome {
@@ -161,11 +217,11 @@ export function balanceChemicalEquation(input: string): EquationBalanceOutcome {
   }
 
   const rawReactants = parts[0]
-    .split('+')
+    .split(/\s+\+\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
   const rawProducts = parts[1]
-    .split('+')
+    .split(/\s+\+\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
 
@@ -179,35 +235,37 @@ export function balanceChemicalEquation(input: string): EquationBalanceOutcome {
 
   const reactants: ParsedSpecies[] = [];
   for (const r of rawReactants) {
-    const atoms = parseChemicalFormula(r);
-    if (!atoms) {
+    const parsed = parseChemicalSpecies(r);
+    if (!parsed) {
       return {
         ok: false,
         error: `Could not parse reactant "${r}".`,
-        hint: 'Use standard element symbols with proper capitalization (e.g., NaOH, Ca(OH)2, Fe2O3).',
+        hint: 'Use standard element symbols with proper capitalization (e.g., NaOH, Ca(OH)2, Fe2O3, MnO4-).',
       };
     }
     reactants.push({
       raw: r,
-      formula: r.replace(/^[0-9]+\s*/, '').replace(/\((aq|s|l|g)\)$/i, ''),
-      atoms,
+      formula: parsed.formula,
+      atoms: parsed.atoms,
+      charge: parsed.charge,
     });
   }
 
   const products: ParsedSpecies[] = [];
   for (const p of rawProducts) {
-    const atoms = parseChemicalFormula(p);
-    if (!atoms) {
+    const parsed = parseChemicalSpecies(p);
+    if (!parsed) {
       return {
         ok: false,
         error: `Could not parse product "${p}".`,
-        hint: 'Use standard element symbols with proper capitalization (e.g., H2O, CO2, Al2(SO4)3).',
+        hint: 'Use standard element symbols with proper capitalization (e.g., H2O, CO2, Al2(SO4)3, Fe3+).',
       };
     }
     products.push({
       raw: p,
-      formula: p.replace(/^[0-9]+\s*/, '').replace(/\((aq|s|l|g)\)$/i, ''),
-      atoms,
+      formula: parsed.formula,
+      atoms: parsed.atoms,
+      charge: parsed.charge,
     });
   }
 
@@ -233,8 +291,10 @@ export function balanceChemicalEquation(input: string): EquationBalanceOutcome {
   }
 
   const elements = [...lhsElements].sort();
+  const hasCharge =
+    reactants.some((s) => s.charge !== 0) || products.some((s) => s.charge !== 0);
   const numCols = reactants.length + products.length;
-  const numRows = elements.length;
+  const numRows = elements.length + (hasCharge ? 1 : 0);
 
   // Build rational matrix M * x = 0 (reactants positive, products negative)
   const matrix: Fraction[][] = elements.map((el) => {
@@ -243,6 +303,12 @@ export function balanceChemicalEquation(input: string): EquationBalanceOutcome {
     products.forEach((s) => row.push(normFrac(-(s.atoms[el] ?? 0), 1)));
     return row;
   });
+  if (hasCharge) {
+    const chargeRow: Fraction[] = [];
+    reactants.forEach((s) => chargeRow.push(normFrac(s.charge, 1)));
+    products.forEach((s) => chargeRow.push(normFrac(-s.charge, 1)));
+    matrix.push(chargeRow);
+  }
 
   // Gauss-Jordan RREF
   let pivotRow = 0;
@@ -345,6 +411,27 @@ export function balanceChemicalEquation(input: string): EquationBalanceOutcome {
     return { element: el, lhs, rhs };
   });
 
+  const chargeCheck = hasCharge
+    ? {
+        lhs: reactants.reduce((sum, s, idx) => sum + s.charge * coeffs[idx], 0),
+        rhs: products.reduce(
+          (sum, s, idx) => sum + s.charge * coeffs[reactants.length + idx],
+          0
+        ),
+      }
+    : undefined;
+
+  if (
+    atomCheck.some((a) => a.lhs !== a.rhs) ||
+    (chargeCheck && chargeCheck.lhs !== chargeCheck.rhs)
+  ) {
+    return {
+      ok: false,
+      error: 'Equation failed final atom/charge conservation verification.',
+      hint: 'Verify all species formulas and ionic charges.',
+    };
+  }
+
   const formatSide = (items: { species: string; coefficient: number }[]) =>
     items
       .map((item) => (item.coefficient === 1 ? item.species : `${item.coefficient}${item.species}`))
@@ -380,6 +467,7 @@ export function balanceChemicalEquation(input: string): EquationBalanceOutcome {
     balancedEquation,
     elements,
     atomCheck,
+    chargeCheck,
     steps,
   };
 }

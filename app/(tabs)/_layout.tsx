@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { BackHandler, ColorValue, Platform, StyleSheet, View } from 'react-native';
-import { Tabs, usePathname, useRouter } from 'expo-router';
+import { Tabs, usePathname, useRouter, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChemLabTheme } from '@/context/ThemeContext';
@@ -22,11 +22,21 @@ function TabIcon({ focused, color, activeIcon, inactiveIcon }: TabIconProps) {
         styles.iconWrap,
         focused && {
           backgroundColor: theme.colors.primarySoft,
+          borderColor: `${theme.colors.primary}38`,
+          borderWidth: 1,
         },
       ]}>
+      {focused ? (
+        <View
+          style={[
+            styles.activeIndicator,
+            { backgroundColor: theme.colors.primary },
+          ]}
+        />
+      ) : null}
       <Ionicons
         name={focused ? activeIcon : inactiveIcon}
-        size={21}
+        size={19}
         color={typeof color === 'string' ? color : theme.colors.primary}
       />
     </View>
@@ -38,12 +48,16 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const router = useRouter();
+  const segments = useSegments();
 
-  // Android hardware back button: return to Home tab when on a secondary tab
+  // Android hardware back button: only intercept when (tabs) itself is active on a secondary tab
   useEffect(() => {
     if (Platform.OS !== 'android') return;
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (segments[0] !== '(tabs)') {
+        return false;
+      }
       const isHome =
         pathname === '/' || pathname === '/index' || pathname === '/(tabs)' || pathname === '/(tabs)/index';
       if (!isHome) {
@@ -54,7 +68,7 @@ export default function TabLayout() {
     });
 
     return () => subscription.remove();
-  }, [pathname, router]);
+  }, [pathname, router, segments]);
 
   const bottomInset = Math.max(insets.bottom, 8);
 
@@ -67,8 +81,9 @@ export default function TabLayout() {
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarHideOnKeyboard: true,
         tabBarLabelStyle: {
-          fontSize: 11.5,
+          fontSize: 10.5,
           fontWeight: '600',
+          letterSpacing: 0.2,
           marginTop: 2,
           marginBottom: Platform.OS === 'android' ? 4 : 0,
         },
@@ -133,6 +148,21 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="lab"
+        options={{
+          title: 'Lab',
+          tabBarAccessibilityLabel: 'Virtual Lab tab',
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon
+              focused={focused}
+              color={color}
+              activeIcon="flask"
+              inactiveIcon="flask-outline"
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="tutor"
         options={{
           title: 'AI Tutor',
@@ -170,8 +200,18 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 44,
     height: 30,
-    borderRadius: 15,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  activeIndicator: {
+    position: 'absolute',
+    top: 0,
+    width: 18,
+    height: 2,
+    borderBottomLeftRadius: 2,
+    borderBottomRightRadius: 2,
   },
 });

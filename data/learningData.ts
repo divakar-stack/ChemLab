@@ -1,3 +1,10 @@
+import { FOUNDATION_CHEMISTRY_CHAPTERS } from './foundationChemistryData';
+import { INORGANIC_REFERENCE_CHAPTERS } from './inorganicReferenceData';
+import { ORGANIC_HYDROCARBON_CHAPTERS } from './organicHydrocarbonsData';
+import { PHYSICAL_CHEMISTRY_CHAPTERS } from './physicalChemistryData';
+import { ANALYTICAL_APPLIED_CHAPTERS } from './analyticalAppliedChemistryData';
+import { ENVIRONMENTAL_ADVANCED_CHAPTERS } from './environmentalAdvancedChemistryData';
+
 export type LearningLevel = 'Beginner' | 'Intermediate' | 'Advanced';
 
 export type LearningCategoryId =
@@ -44,6 +51,18 @@ export interface ChapterFormulaRef {
   expression: string;
 }
 
+export interface ChapterPracticeQuestion {
+  question: string;
+  answer: string;
+}
+
+export interface ChapterMCQ {
+  question: string;
+  options: string[];
+  answer: string;
+  explanation: string;
+}
+
 export interface Chapter {
   id: string;
   categoryId: LearningCategoryId;
@@ -71,6 +90,8 @@ export interface Chapter {
   };
   applications: string[];
   importantNotes: string[];
+  practiceQuestions?: ChapterPracticeQuestion[];
+  mcqs?: ChapterMCQ[];
   verificationNote: string;
   sources: { title: string; reference: string }[];
 }
@@ -85,7 +106,7 @@ export const LEARNING_CATEGORIES: LearningCategory[] = [
     icon: 'planet-outline',
     accent: '#22D3EE',
     levelRange: 'Beginner',
-    syllabusNotice: '3 foundational chapters published; additional stoichiometry modules in preparation.',
+    syllabusNotice: '39 chapters published: 3 core overview modules plus all 36 Chemistry Foundation Reference chapters (Units 1–3).',
   },
   {
     id: 'inorganic-chemistry',
@@ -96,7 +117,7 @@ export const LEARNING_CATEGORIES: LearningCategory[] = [
     icon: 'cube-outline',
     accent: '#60A5FA',
     levelRange: 'Beginner → Intermediate',
-    syllabusNotice: '2 core chapters published; solid-state & organometallic chapters in preparation.',
+    syllabusNotice: '12 inorganic chapters published from the supplied reference, including periodicity through qualitative analysis.',
   },
   {
     id: 'organic-chemistry',
@@ -107,7 +128,7 @@ export const LEARNING_CATEGORIES: LearningCategory[] = [
     icon: 'leaf-outline',
     accent: '#2DD4BF',
     levelRange: 'Intermediate',
-    syllabusNotice: '2 core chapters published; carbonyl & pericyclic chapters in preparation.',
+    syllabusNotice: '7 organic chapters published, including 5 hydrocarbons chapters and existing structure/mechanism modules.',
   },
   {
     id: 'physical-chemistry',
@@ -118,7 +139,7 @@ export const LEARNING_CATEGORIES: LearningCategory[] = [
     icon: 'pulse-outline',
     accent: '#A78BFA',
     levelRange: 'Intermediate → Advanced',
-    syllabusNotice: '2 core chapters published; quantum spectroscopy & statistical mechanics in preparation.',
+    syllabusNotice: '15 complete chapters published from the supplied Physical Chemistry reference.',
   },
   {
     id: 'analytical-chemistry',
@@ -129,7 +150,7 @@ export const LEARNING_CATEGORIES: LearningCategory[] = [
     icon: 'analytics-outline',
     accent: '#FBBF24',
     levelRange: 'Intermediate',
-    syllabusNotice: '1 core chapter published; chromatography & NMR modules in preparation.',
+    syllabusNotice: 'Complete source topics published, including titrimetry, chromatography, spectroscopy, buffers and error analysis.',
   },
   {
     id: 'applied-chemistry',
@@ -140,7 +161,7 @@ export const LEARNING_CATEGORIES: LearningCategory[] = [
     icon: 'construct-outline',
     accent: '#FB7185',
     levelRange: 'Intermediate → Advanced',
-    syllabusNotice: '1 core chapter published; industrial catalysis & polymer modules in preparation.',
+    syllabusNotice: 'Complete source topics published across industrial, pharmaceutical, environmental, materials and green chemistry.',
   },
   {
     id: 'environmental-chemistry',
@@ -151,7 +172,7 @@ export const LEARNING_CATEGORIES: LearningCategory[] = [
     icon: 'earth-outline',
     accent: '#34D399',
     levelRange: 'Beginner → Intermediate',
-    syllabusNotice: '1 core chapter published; atmospheric photochemistry in preparation.',
+    syllabusNotice: '18 complete Environmental Chemistry chapters published from the supplied reference.',
   },
   {
     id: 'advanced-chemistry',
@@ -162,7 +183,7 @@ export const LEARNING_CATEGORIES: LearningCategory[] = [
     icon: 'aperture-outline',
     accent: '#38BDF8',
     levelRange: 'Advanced',
-    syllabusNotice: '1 core chapter published; computational DFT & photoredox modules in preparation.',
+    syllabusNotice: '20 complete Advanced Chemistry chapters published from the supplied reference.',
   },
 ];
 
@@ -559,101 +580,6 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: 'physical-thermodynamics',
-    categoryId: 'physical-chemistry',
-    order: 1,
-    title: 'Thermodynamics & Gibbs Free Energy',
-    subtitle: 'Enthalpy, entropy, spontaneity & temperature dependence',
-    level: 'Intermediate',
-    estimatedMinutes: 14,
-    status: 'available',
-    introduction:
-      'Chemical thermodynamics determines whether a process is energetically favorable under given temperature and pressure conditions.',
-    learningObjectives: [
-      'Relate ΔH, ΔS, and T to ΔG.',
-      'Predict how temperature shifts spontaneity.',
-    ],
-    sections: [
-      {
-        heading: '1. Spontaneity Criterion',
-        explanation:
-          'At constant temperature and pressure, a reaction is spontaneous when ΔG < 0. An endothermic reaction (ΔH > 0) can still be spontaneous at high temperature if ΔS > 0.',
-      },
-    ],
-    definitions: [
-      { term: 'Entropy (S)', definition: 'A measure of energy dispersal across accessible microstates of a system.' },
-    ],
-    equations: [
-      { label: 'Standard Free Energy & Equilibrium', expression: 'ΔG° = −RT ln K' },
-    ],
-    formulas: [
-      { formulaId: 'gibbs-free-energy', name: 'Gibbs Free Energy', expression: 'ΔG = ΔH − TΔS' },
-      { formulaId: 'equilibrium-constant-kc', name: 'Equilibrium Constant', expression: 'K_c = ([C]^c [D]^d) / ([A]^a [B]^b)' },
-    ],
-    workedExample: {
-      problem: 'Is a reaction with ΔH > 0 and ΔS < 0 spontaneous at any temperature?',
-      steps: ['ΔG = (+) − T(−) = (+) + (+) > 0 for all T > 0 K.'],
-      answer: 'No, it is non-spontaneous at all temperatures.',
-    },
-    applications: [
-      'Guides industrial ammonia synthesis (Haber–Bosch) temperature and pressure optimization.',
-    ],
-    importantNotes: [
-      'Thermodynamics tells us whether a reaction can proceed, not how fast it occurs (kinetics).',
-    ],
-    verificationNote: 'Assumes ΔH and ΔS are approximately constant over modest temperature intervals.',
-    sources: [
-      { title: 'Atkins & de Paula', reference: 'Atkins’ Physical Chemistry, Chapter 3' },
-    ],
-  },
-  {
-    id: 'physical-kinetics',
-    categoryId: 'physical-chemistry',
-    order: 2,
-    title: 'Chemical Kinetics & Reaction Rates',
-    subtitle: 'Rate laws, half-life & activation energy',
-    level: 'Intermediate',
-    estimatedMinutes: 13,
-    status: 'available',
-    introduction:
-      'Chemical kinetics measures how rapidly reactants convert to products and reveals the elementary steps of a reaction mechanism.',
-    learningObjectives: [
-      'Distinguish reaction order from stoichiometric coefficients.',
-      'Apply the first-order integrated rate law.',
-    ],
-    sections: [
-      {
-        heading: '1. Empirical Rate Laws',
-        explanation:
-          'Rate laws must be determined experimentally; exponents in Rate = k[A]^m[B]^n do not automatically equal balanced equation coefficients unless the step is elementary.',
-      },
-    ],
-    definitions: [
-      { term: 'Activation Energy (E_a)', definition: 'Minimum energy barrier colliding molecules must overcome to react.' },
-    ],
-    equations: [
-      { label: 'First-Order Half-Life', expression: 't₁/₂ = ln(2) / k ≈ 0.693 / k' },
-    ],
-    formulas: [
-      { formulaId: 'first-order-kinetics', name: 'First-Order Integrated Rate Law', expression: 'ln[A]ₜ = ln[A]₀ − kt' },
-    ],
-    workedExample: {
-      problem: 'A first-order decay has k = 0.10 min⁻¹. What is its half-life?',
-      steps: ['t₁/₂ = 0.6931 / 0.10 min⁻¹'],
-      answer: 't₁/₂ = 6.93 min',
-    },
-    applications: [
-      'Pharmacokinetics uses first-order half-lives to schedule medication dosing intervals.',
-    ],
-    importantNotes: [
-      'Catalysts lower E_a and increase k without altering ΔG° or equilibrium position.',
-    ],
-    verificationNote: 'Elementary-step kinetics model.',
-    sources: [
-      { title: 'Atkins & de Paula', reference: 'Atkins’ Physical Chemistry, Chapter 17' },
-    ],
-  },
-  {
     id: 'analytical-acid-base-buffers',
     categoryId: 'analytical-chemistry',
     order: 1,
@@ -791,56 +717,27 @@ export const CHAPTERS: Chapter[] = [
     importantNotes: [
       'Seawater has high ionic strength, so activity coefficients must be used in research models.',
     ],
+    practiceQuestions: [
+      {
+        question: 'What happens to ocean pH when dissolved CO₂ increases?',
+        answer: 'Ocean pH decreases.',
+      },
+      {
+        question: 'Which ion is an important carbonate-speciation species in seawater?',
+        answer: 'Hydrogen carbonate, HCO₃⁻.',
+      },
+    ],
+    mcqs: [
+      {
+        question: 'Increased dissolved CO₂ causes ocean pH to:',
+        options: ['(a) Rise', '(b) Drop', '(c) Stay constant'],
+        answer: '(b) Drop',
+        explanation: 'Dissolved CO₂ forms carbonic acid and increases hydrogen-ion concentration.',
+      },
+    ],
     verificationNote: 'Introductory environmental equilibrium overview.',
     sources: [
       { title: 'Manahan, S. E.', reference: 'Environmental Chemistry, Chapter 3' },
-    ],
-  },
-  {
-    id: 'advanced-mo-theory',
-    categoryId: 'advanced-chemistry',
-    order: 1,
-    title: 'Molecular Orbital (MO) Theory',
-    subtitle: 'LCAO wavefunctions, HOMO/LUMO & paramagnetism',
-    level: 'Advanced',
-    estimatedMinutes: 16,
-    status: 'available',
-    introduction:
-      'Unlike localized Lewis structures, Molecular Orbital theory combines atomic orbitals across an entire molecule to explain bond order, spectra, and magnetism.',
-    learningObjectives: [
-      'Distinguish bonding (σ, π) and antibonding (σ*, π*) orbitals.',
-      'Explain why O₂ is paramagnetic using MO occupancy.',
-    ],
-    sections: [
-      {
-        heading: '1. Linear Combination of Atomic Orbitals (LCAO)',
-        explanation:
-          'In-phase overlap creates lower-energy bonding MOs with electron density between nuclei; out-of-phase overlap creates higher-energy antibonding MOs with a nodal plane.',
-      },
-    ],
-    definitions: [
-      { term: 'HOMO / LUMO', definition: 'Highest Occupied Molecular Orbital and Lowest Unoccupied Molecular Orbital (frontier orbitals).' },
-    ],
-    equations: [
-      { label: 'Dioxygen Valence MO', expression: '(σ₂s)²(σ*₂s)²(σ₂p)²(π₂p)⁴(π*₂p)²  →  2 unpaired e⁻' },
-    ],
-    formulas: [
-      { formulaId: 'bond-order', name: 'Molecular Orbital Bond Order', expression: 'BO = (N_b − N_a) / 2' },
-    ],
-    workedExample: {
-      problem: 'Calculate the bond order of N₂ (8 bonding, 2 antibonding valence MO electrons).',
-      steps: ['BO = (8 − 2) / 2 = 3'],
-      answer: 'BO = 3 (triple bond, diamagnetic).',
-    },
-    applications: [
-      'Frontier MO gaps govern organic electronics, OLED emitters, and photochemical reactions.',
-    ],
-    importantNotes: [
-      'For B₂, C₂, and N₂, s–p mixing places π₂p below σ₂p in energy.',
-    ],
-    verificationNote: 'Qualitative LCAO-MO model for homonuclear diatomics.',
-    sources: [
-      { title: 'Atkins & de Paula', reference: 'Atkins’ Physical Chemistry, Chapter 9' },
     ],
   },
   {
@@ -885,6 +782,12 @@ export const CHAPTERS: Chapter[] = [
     verificationNote: 'Planned syllabus module — content not yet published.',
     sources: [],
   },
+  ...FOUNDATION_CHEMISTRY_CHAPTERS,
+  ...INORGANIC_REFERENCE_CHAPTERS,
+  ...ORGANIC_HYDROCARBON_CHAPTERS,
+  ...PHYSICAL_CHEMISTRY_CHAPTERS,
+  ...ANALYTICAL_APPLIED_CHAPTERS,
+  ...ENVIRONMENTAL_ADVANCED_CHAPTERS,
 ];
 
 export function getCategoryById(id: string): LearningCategory | undefined {

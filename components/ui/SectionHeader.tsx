@@ -6,6 +6,7 @@ import { useChemLabTheme } from '@/context/ThemeContext';
 interface SectionHeaderProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   actionLabel?: string;
   onActionPress?: () => void;
 }
@@ -13,6 +14,7 @@ interface SectionHeaderProps {
 export function SectionHeader({
   title,
   subtitle,
+  eyebrow,
   actionLabel,
   onActionPress,
 }: SectionHeaderProps) {
@@ -21,10 +23,19 @@ export function SectionHeader({
   return (
     <View style={styles.row}>
       <View style={styles.textWrap}>
+        {eyebrow ? (
+          <Text
+            style={[
+              theme.typography.eyebrow,
+              { color: theme.colors.primary, marginBottom: 2 },
+            ]}>
+            {eyebrow.toUpperCase()}
+          </Text>
+        ) : null}
         <Text
           style={[
             theme.typography.h2,
-            { color: theme.colors.text, letterSpacing: -0.2 },
+            { color: theme.colors.text },
           ]}>
           {title}
         </Text>
@@ -45,12 +56,17 @@ export function SectionHeader({
           accessibilityRole="button"
           style={({ pressed }) => [
             styles.actionBtn,
-            { opacity: pressed ? 0.65 : 1 },
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radius.md,
+              opacity: pressed ? 0.65 : 1,
+            },
           ]}>
-          <Text style={[theme.typography.caption, { color: theme.colors.primary, fontWeight: '600' }]}>
+          <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
             {actionLabel}
           </Text>
-          <Ionicons name="chevron-forward" size={14} color={theme.colors.primary} />
+          <Ionicons name="chevron-forward" size={13} color={theme.colors.primary} />
         </Pressable>
       ) : null}
     </View>
@@ -71,8 +87,9 @@ const styles = StyleSheet.create({
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 36,
-    paddingHorizontal: 4,
-    gap: 2,
+    minHeight: 30,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    gap: 3,
   },
 });

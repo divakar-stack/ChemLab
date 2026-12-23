@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -17,12 +17,15 @@ const RECENT_KEY = '@chemlab/virtual_lab_recent';
 
 export default function VirtualLabExperimentDetailScreen() {
   const { theme } = useChemLabTheme();
-  const { experimentId } = useLocalSearchParams<{ experimentId: string }>();
+  const params = useLocalSearchParams<{ experimentId: string; view?: '2D' | '3D' }>();
+  const experimentId = params.experimentId;
 
   const experiment =
     typeof experimentId === 'string' ? getRichExperimentById(experimentId) : undefined;
 
-  const [viewMode, setViewMode] = useState<'2D' | '3D'>('2D');
+  const [viewMode, setViewMode] = useState<'2D' | '3D'>(
+    params.view === '3D' ? '3D' : '2D'
+  );
   const [selectedMoleculeId, setSelectedMoleculeId] = useState<string | null>(
     experiment?.moleculeIds[0] ?? null
   );
@@ -47,6 +50,12 @@ export default function VirtualLabExperimentDetailScreen() {
       }
     })();
   }, [experiment?.id]);
+
+  useEffect(() => {
+    if (params.view === '3D' || params.view === '2D') {
+      setViewMode(params.view);
+    }
+  }, [params.view]);
 
   if (!experiment) {
     return (
@@ -118,20 +127,41 @@ export default function VirtualLabExperimentDetailScreen() {
 
       {/* 2D / 3D View Switcher (Preserves selectedMoleculeId & activeStepIndex) */}
       <View style={styles.toggleRow}>
-        <Pressable
-          onPress={() => setViewMode('2D')}
-          style={[
-            styles.toggleBtn,
-            {
-              backgroundColor:
-                viewMode === '2D'
-                  ? theme.colors.primary
-                  : theme.colors.surfaceElevated,
-              borderColor:
-                viewMode === '2D' ? theme.colors.primary : theme.colors.border,
-            },
-          ]}
-        >
+        {Platform.OS === 'web' ? (
+          <a
+            href="?view=2D"
+            style={{
+              flex: 1,
+              minHeight: 40,
+              borderRadius: 11,
+              border: `1px solid ${viewMode === '2D' ? theme.colors.primary : theme.colors.border}`,
+              background: viewMode === '2D' ? theme.colors.primary : theme.colors.surfaceElevated,
+              color: viewMode === '2D' ? '#04121f' : theme.colors.text,
+              fontWeight: 700,
+              cursor: 'pointer',
+              textAlign: 'center',
+              textDecoration: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            2D View
+          </a>
+        ) : (
+          <Pressable
+            onPress={() => setViewMode('2D')}
+            style={[
+              styles.toggleBtn,
+              {
+                backgroundColor:
+                  viewMode === '2D'
+                    ? theme.colors.primary
+                    : theme.colors.surfaceElevated,
+                borderColor:
+                  viewMode === '2D' ? theme.colors.primary : theme.colors.border,
+              },
+            ]}
+          >
           <Ionicons
             name="shapes-outline"
             size={16}
@@ -145,22 +175,44 @@ export default function VirtualLabExperimentDetailScreen() {
           >
             2D View
           </Text>
-        </Pressable>
+          </Pressable>
+        )}
 
-        <Pressable
-          onPress={() => setViewMode('3D')}
-          style={[
-            styles.toggleBtn,
-            {
-              backgroundColor:
-                viewMode === '3D'
-                  ? theme.colors.primary
-                  : theme.colors.surfaceElevated,
-              borderColor:
-                viewMode === '3D' ? theme.colors.primary : theme.colors.border,
-            },
-          ]}
-        >
+        {Platform.OS === 'web' ? (
+          <a
+            href="?view=3D"
+            style={{
+              flex: 1,
+              minHeight: 40,
+              borderRadius: 11,
+              border: `1px solid ${viewMode === '3D' ? theme.colors.primary : theme.colors.border}`,
+              background: viewMode === '3D' ? theme.colors.primary : theme.colors.surfaceElevated,
+              color: viewMode === '3D' ? '#04121f' : theme.colors.text,
+              fontWeight: 700,
+              cursor: 'pointer',
+              textAlign: 'center',
+              textDecoration: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            3D View
+          </a>
+        ) : (
+          <Pressable
+            onPress={() => setViewMode('3D')}
+            style={[
+              styles.toggleBtn,
+              {
+                backgroundColor:
+                  viewMode === '3D'
+                    ? theme.colors.primary
+                    : theme.colors.surfaceElevated,
+                borderColor:
+                  viewMode === '3D' ? theme.colors.primary : theme.colors.border,
+              },
+            ]}
+          >
           <Ionicons
             name="cube-outline"
             size={16}
@@ -174,7 +226,8 @@ export default function VirtualLabExperimentDetailScreen() {
           >
             3D View
           </Text>
-        </Pressable>
+          </Pressable>
+        )}
       </View>
 
       {/* Active Visualizer */}

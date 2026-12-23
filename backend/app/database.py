@@ -13,9 +13,19 @@ class Base(DeclarativeBase):
     pass
 
 
+def normalize_database_url(url: str) -> str:
+    """Ensure Neon/Render postgres:// or postgresql:// URLs use the psycopg v3 driver."""
+    trimmed = url.strip()
+    if trimmed.startswith("postgres://"):
+        return "postgresql+psycopg://" + trimmed[len("postgres://") :]
+    if trimmed.startswith("postgresql://"):
+        return "postgresql+psycopg://" + trimmed[len("postgresql://") :]
+    return trimmed
+
+
 def _build_engine():
     settings = get_settings()
-    url = settings.database_url
+    url = normalize_database_url(settings.database_url)
     if url.startswith("sqlite"):
         Path("./data").mkdir(parents=True, exist_ok=True)
         return create_engine(

@@ -1,0 +1,4657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHEMBLAB Virtual Lab — Hybrid 2D & 3D Chemistry Laboratory</title>
+
+  <!-- Reliable UMD CDNs for Three.js r128, OrbitControls, and Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-lab: #0b1220;
+      --bg-surface: rgba(17, 24, 39, 0.88);
+      --bg-surface-solid: #111827;
+      --bg-panel: rgba(17, 24, 39, 0.92);
+      --cyan-50: rgba(6, 182, 212, 0.14);
+      --cyan-100: rgba(6, 182, 212, 0.22);
+      --cyan-200: #a5f3fc;
+      --cyan-400: #22d3ee;
+      --cyan-500: #06b6d4;
+      --cyan-600: #0891b2;
+      --cyan-700: #22d3ee;
+      --slate-900: #f8fafc;
+      --slate-700: #e2e8f0;
+      --slate-600: #cbd5e1;
+      --slate-500: #94a3b8;
+      --slate-300: #334155;
+      --slate-200: #1e293b;
+      --slate-100: #1e293b;
+      --emerald-500: #10b981;
+      --amber-500: #f59e0b;
+      --rose-500: #f43f5e;
+      --shadow-glass: 0 12px 32px -8px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --border-glass: 1px solid rgba(148, 163, 184, 0.18);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background: #0b1220;
+      color: var(--slate-900);
+      user-select: none;
+    }
+
+    #app {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      background: #0b1220;
+    }
+
+    /* ==================== TOP NAVIGATION BAR ==================== */
+    .topbar {
+      height: 58px;
+      min-height: 58px;
+      padding: 0 14px;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 40;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan-500), var(--cyan-700));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--slate-900);
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      color: var(--cyan-600);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: var(--cyan-50);
+      color: var(--cyan-700);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-500);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+      animation: pulseDot 2s infinite;
+    }
+
+    .status-badge.fallback .status-dot {
+      background: var(--amber-500);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .controls-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .exp-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--slate-100);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      border-radius: 10px;
+      padding: 7px 32px 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-900);
+      cursor: pointer;
+      outline: none;
+      transition: all 0.18s ease;
+      max-width: 260px;
+    }
+
+    .exp-select:hover, .exp-select:focus {
+      background: #0f172a;
+      border-color: var(--cyan-500);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: var(--cyan-600);
+    }
+
+    /* Mode Switcher */
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--slate-100);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--cyan-500), var(--cyan-600));
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(6, 182, 212, 0.35);
+    }
+
+    .mode-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-btn {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #1e293b;
+      color: var(--slate-700);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--cyan-500);
+      color: var(--cyan-700);
+      background: var(--cyan-50);
+    }
+
+    .nav-btn.active {
+      background: var(--cyan-50);
+      border-color: var(--cyan-500);
+      color: var(--cyan-700);
+    }
+
+    .nav-btn.danger:hover {
+      border-color: var(--rose-500);
+      color: var(--rose-500);
+      background: #fff1f2;
+    }
+
+    /* ==================== MAIN WORKSPACE ==================== */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+      width: 100%;
+      height: calc(100vh - 58px);
+    }
+
+    /* ==================== LEFT TOOLS DRAWER ==================== */
+    .tools-drawer {
+      width: 268px;
+      min-width: 268px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: var(--border-glass);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+    }
+
+    .tools-drawer.collapsed {
+      margin-left: -268px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .drawer-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan-700);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-scroll::-webkit-scrollbar,
+    .telemetry-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .drawer-scroll::-webkit-scrollbar-thumb,
+    .telemetry-scroll::-webkit-scrollbar-thumb {
+      background: rgba(6, 182, 212, 0.3);
+      border-radius: 99px;
+    }
+
+    .tool-category-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--slate-500);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .tool-card {
+      position: relative;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 9px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .tool-card:hover {
+      border-color: var(--cyan-400);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(6, 182, 212, 0.16);
+    }
+
+    .tool-card.active {
+      background: linear-gradient(180deg, rgba(6, 182, 212, 0.18) 0%, #1e293b 100%);
+      border-color: var(--cyan-500);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.18);
+    }
+
+    .tool-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--slate-100);
+      color: var(--cyan-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tool-card.active .tool-icon {
+      background: var(--cyan-500);
+      color: #ffffff;
+    }
+
+    .tool-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-700);
+      line-height: 1.2;
+    }
+
+    .tool-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-500);
+      display: none;
+    }
+
+    .tool-card.active .tool-badge {
+      display: block;
+    }
+
+    .tool-action-pill {
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--cyan-100);
+      color: var(--cyan-700);
+      border: none;
+      cursor: pointer;
+    }
+
+    .tool-action-pill:hover {
+      background: var(--cyan-500);
+      color: #ffffff;
+    }
+
+    /* ==================== CENTER STAGE ==================== */
+    .stage-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #0b1220;
+    }
+
+    #canvas-3d-mount,
+    #canvas-2d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #canvas-3d-mount.hidden,
+    #canvas-2d.hidden {
+      display: none !important;
+    }
+
+    /* Camera Presets & Quick Bench Controls */
+    .stage-top-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 20;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-bar {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: var(--border-glass);
+      border-radius: 999px;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-btn:hover {
+      background: var(--cyan-50);
+      color: var(--cyan-700);
+    }
+
+    .pill-btn.active {
+      background: var(--cyan-500);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(6, 182, 212, 0.35);
+    }
+
+    .pill-btn.warn-active {
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #ffffff;
+    }
+
+    /* Hover Tooltip for 3D/2D */
+    .stage-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      transform: translate(-50%, -130%);
+      z-index: 35;
+      display: none;
+      white-space: nowrap;
+    }
+
+    /* ==================== BOTTOM-LEFT GLASSMORPHIC LABPAD HUD ==================== */
+    .labpad-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      width: 340px;
+      max-width: calc(100% - 28px);
+      background: rgba(17, 24, 39, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      z-index: 25;
+      overflow: hidden;
+      transition: all 0.22s ease;
+    }
+
+    .labpad-header {
+      padding: 9px 13px;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.12), rgba(34, 211, 238, 0.04));
+      border-bottom: 1px solid rgba(6, 182, 212, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .labpad-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cyan-700);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .labpad-pct {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--cyan-400);
+      background: #0f172a;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .labpad-progress-track {
+      height: 4px;
+      background: var(--slate-200);
+      width: 100%;
+    }
+
+    .labpad-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan-400), var(--cyan-600), var(--emerald-500));
+      transition: width 0.35s ease;
+    }
+
+    .labpad-body {
+      padding: 11px 13px;
+    }
+
+    .labpad-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 132px;
+      overflow-y: auto;
+    }
+
+    .labpad-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 11.8px;
+      line-height: 1.35;
+      color: var(--slate-600);
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .labpad-step.current {
+      background: var(--cyan-50);
+      color: var(--slate-900);
+      font-weight: 600;
+      border: 1px solid rgba(6, 182, 212, 0.22);
+    }
+
+    .labpad-step.done {
+      color: var(--slate-500);
+      text-decoration: line-through;
+      opacity: 0.78;
+    }
+
+    .step-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan-500);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--cyan-700);
+    }
+
+    .labpad-step.done .step-check {
+      background: var(--emerald-500);
+      border-color: var(--emerald-500);
+      color: #ffffff;
+    }
+
+    .labpad-hint {
+      margin-top: 9px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(6, 182, 212, 0.12);
+      border-left: 3px solid var(--cyan-500);
+      font-size: 11.2px;
+      color: var(--cyan-200);
+      line-height: 1.35;
+    }
+
+    /* ==================== RIGHT TELEMETRY & GRAPH PANEL ==================== */
+    .telemetry-panel {
+      width: 330px;
+      min-width: 330px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-left: var(--border-glass);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      transition: margin-right 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+    }
+
+    .telemetry-panel.collapsed {
+      margin-right: -330px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .telemetry-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .readout-card {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .readout-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-500);
+    }
+
+    .readout-value {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .readout-value.cyan {
+      color: var(--cyan-600);
+    }
+
+    .chart-card {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-700);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 178px;
+      width: 100%;
+    }
+
+    .obs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .obs-table th,
+    .obs-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--slate-100);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .obs-table th {
+      color: var(--slate-500);
+      font-weight: 600;
+      width: 44%;
+    }
+
+    .obs-table td {
+      color: var(--slate-900);
+      font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .equation-box {
+      background: var(--cyan-50);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--cyan-700);
+      text-align: center;
+      word-break: break-word;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .icon-btn-sm {
+      border: none;
+      background: transparent;
+      color: var(--slate-500);
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn-sm:hover {
+      background: var(--slate-100);
+      color: var(--slate-900);
+    }
+
+    /* Responsive adjustments for smaller iframe/mobile widths */
+    @media (max-width: 1120px) {
+      .tools-drawer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 36;
+      }
+      .telemetry-panel {
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 36;
+      }
+      .brand-title-wrap {
+        display: none;
+      }
+      .exp-select {
+        max-width: 195px;
+        font-size: 12px;
+      }
+      .nav-btn span.btn-label {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 0 10px;
+        gap: 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+      }
+      .topbar::-webkit-scrollbar {
+        display: none;
+      }
+      .brand-group,
+      .controls-center,
+      .controls-right {
+        flex-shrink: 0;
+      }
+      .status-badge,
+      #btn-fullscreen {
+        display: none;
+      }
+      .exp-select {
+        max-width: 170px;
+        font-size: 11.5px;
+        padding: 6px 24px 6px 8px;
+      }
+      .stage-top-overlay {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .stage-top-overlay::-webkit-scrollbar {
+        display: none;
+      }
+      .pill-bar {
+        flex-shrink: 0;
+      }
+      .tools-drawer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        min-width: 0;
+        height: 62vh;
+        border-radius: 18px 18px 0 0;
+        border-right: none;
+        border-top: 1px solid rgba(6, 182, 212, 0.35);
+        z-index: 60;
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+      }
+      .tools-drawer.collapsed {
+        margin-left: 0;
+        transform: translateY(105%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .telemetry-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        min-width: 0;
+        height: 62vh;
+        border-radius: 18px 18px 0 0;
+        border-left: none;
+        border-top: 1px solid rgba(6, 182, 212, 0.35);
+        z-index: 60;
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+      }
+      .telemetry-panel.collapsed {
+        margin-right: 0;
+        transform: translateY(105%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .mobile-tools-fab {
+        display: inline-flex;
+      }
+      .labpad-hud {
+        left: auto;
+        right: 12px;
+        bottom: 12px;
+        width: 310px;
+        max-width: calc(100% - 24px);
+        z-index: 44;
+      }
+      .labpad-hud.minimized {
+        width: auto;
+        max-width: calc(100% - 140px);
+        border-radius: 999px;
+      }
+      .labpad-hud.minimized .labpad-header {
+        padding: 7px 12px;
+        border-bottom: none;
+        gap: 8px;
+      }
+      .labpad-hud.minimized .labpad-progress-track {
+        display: none;
+      }
+    }
+
+    .mobile-tools-fab {
+      display: none;
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 45;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      color: #22d3ee;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+
+    .topbar {
+      display: none;
+    }
+
+    .labpad-hud {
+      display: none !important;
+    }
+
+    .stage-top-overlay {
+      max-width: 100%;
+      padding: 0 4px;
+      gap: 8px;
+    }
+
+    .stage-top-overlay .pill-bar {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .stage-top-overlay .pill-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .analysis-monitor {
+      position: absolute;
+      top: 62px;
+      left: 14px;
+      z-index: 24;
+      width: 220px;
+      max-width: calc(100% - 28px);
+      overflow: hidden;
+      border: 1px solid rgba(103, 232, 249, 0.3);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.84);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .analysis-monitor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      color: #67e8f9;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .analysis-monitor-toggle {
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .analysis-monitor table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+
+    .analysis-monitor th,
+    .analysis-monitor td {
+      padding: 5px 9px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      text-align: left;
+    }
+
+    .analysis-monitor th {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .analysis-monitor td {
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      text-align: right;
+    }
+
+    .analysis-monitor.collapsed .analysis-monitor-body {
+      display: none;
+    }
+
+    .active-container-chip {
+      pointer-events: none;
+      padding: 6px 10px;
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #a5f3fc;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .stage-top-overlay {
+        left: 8px;
+        right: 8px;
+        padding: 4px 2px;
+      }
+
+      .analysis-monitor {
+        top: 62px;
+        left: 10px;
+        width: 190px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"/>
+            <path d="M10 3v6.2L4.7 18.4A2 2 0 0 0 6.4 21h11.2a2 2 0 0 0 1.7-2.6L14 9.2V3"/>
+            <path d="M7.5 15.5h9"/>
+          </svg>
+        </div>
+        <div class="brand-title-wrap">
+          <div class="brand-title"><span>CHEMBLAB</span> Virtual Lab</div>
+        </div>
+        <span id="status-badge" class="status-badge">
+          <span class="status-dot"></span>
+          <span id="status-text">LIVE • 3D WEBGL</span>
+        </span>
+      </div>
+
+      <div class="controls-center">
+        <div class="select-wrap">
+          <select id="experiment-select" class="exp-select" aria-label="Select Experiment">
+            <option value="titration">1. Acid-Base Titration (HCl + NaOH)</option>
+            <option value="exothermic">2. Exothermic Reaction (HCl + Mg)</option>
+            <option value="precipitation">3. Precipitation (Pb(NO₃)₂ + KI)</option>
+            <option value="sandbox">4. Open Sandbox (Free Mixing)</option>
+          </select>
+          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+
+        <div class="mode-switcher" role="group" aria-label="View Mode Switcher">
+          <button id="btn-mode-2d" class="mode-btn" type="button">2D View</button>
+          <button id="btn-mode-3d" class="mode-btn active" type="button">3D View</button>
+        </div>
+      </div>
+
+      <div class="controls-right">
+        <button id="btn-toggle-tools" class="nav-btn active" type="button" title="Toggle All Tools Drawer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <span class="btn-label">Tools</span>
+        </button>
+
+        <button id="btn-toggle-telemetry" class="nav-btn active" type="button" title="Toggle Telemetry & Graph">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span class="btn-label">Data</span>
+        </button>
+
+        <button id="btn-reset" class="nav-btn danger" type="button" title="Reset Laboratory">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          <span class="btn-label">Reset Lab</span>
+        </button>
+
+        <button id="btn-fullscreen" class="nav-btn" type="button" title="Toggle Fullscreen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+          <span class="btn-label">Fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- LEFT COLLAPSIBLE ALL TOOLS DRAWER -->
+      <aside id="tools-drawer" class="tools-drawer" aria-label="All Tools">
+        <div class="drawer-header">
+          <span class="drawer-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            All Tools
+          </span>
+          <button id="btn-close-tools" class="icon-btn-sm" type="button" title="Collapse Tools">✕</button>
+        </div>
+        <div id="tools-list" class="drawer-scroll"></div>
+      </aside>
+
+      <!-- CENTER 3D / 2D STAGE -->
+      <section id="stage-container" class="stage-container">
+        <div id="canvas-3d-mount"></div>
+        <canvas id="canvas-2d" class="hidden"></canvas>
+
+        <!-- Stage Top Overlay: Camera Presets & Quick Interactive Actions -->
+        <div class="stage-top-overlay">
+          <div id="camera-presets-bar" class="pill-bar">
+            <button class="pill-btn active" data-cam="overview" type="button">Overview</button>
+            <button class="pill-btn" data-cam="burette" type="button">Burette</button>
+            <button class="pill-btn" data-cam="flask" type="button">Flask</button>
+          </div>
+
+          <div class="pill-bar" id="quick-actions-bar">
+            <button id="qa-stopcock" class="pill-btn" type="button" title="Open/Close Burette Stopcock">💧 Stopcock: Closed</button>
+            <button id="qa-drop" class="pill-btn" type="button" title="Add 1.0 mL from Burette">+1 mL</button>
+            <button id="qa-stir" class="pill-btn" type="button" title="Toggle Magnetic Stirrer">🌀 Stir: OFF</button>
+            <button id="qa-heat" class="pill-btn" type="button" title="Toggle Bunsen Burner Flame">🔥 Flame: OFF</button>
+          </div>
+          <div id="active-container-chip" class="active-container-chip">Active: Conical Flask</div>
+        </div>
+
+        <div id="analysis-monitor" class="analysis-monitor">
+          <div class="analysis-monitor-header">
+            <span>ANALYSIS TABLE</span>
+            <button id="btn-toggle-analysis" class="analysis-monitor-toggle" type="button" aria-label="Collapse analysis table">−</button>
+          </div>
+          <div class="analysis-monitor-body">
+            <table>
+              <tbody>
+                <tr><th>Rough Titre</th><td id="analysis-rough-titre">—</td></tr>
+                <tr><th>Initial Burette (mL)</th><td id="analysis-initial-burette">0.00</td></tr>
+                <tr><th>Final Burette (mL)</th><td id="analysis-final-burette">0.00</td></tr>
+                <tr><th>Titre (mL)</th><td id="analysis-titre">0.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="stage-tooltip" class="stage-tooltip"></div>
+
+        <button id="mobile-tools-fab" class="mobile-tools-fab" type="button" aria-label="Open Lab Tools">
+          🧰 Tools
+        </button>
+
+        <!-- BOTTOM-LEFT GLASSMORPHIC LABPAD HUD -->
+        <div id="labpad-hud" class="labpad-hud">
+          <div class="labpad-header">
+            <div class="labpad-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <rect x="4" y="2" width="16" height="20" rx="2"/>
+                <line x1="8" y1="6" x2="16" y2="6"/>
+                <line x1="8" y1="10" x2="16" y2="10"/>
+                <line x1="8" y1="14" x2="12" y2="14"/>
+              </svg>
+              LabPad Guide
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="labpad-pct" class="labpad-pct">0%</span>
+              <button id="btn-minimize-labpad" class="icon-btn-sm" type="button" title="Minimize/Expand LabPad">▾</button>
+            </div>
+          </div>
+          <div class="labpad-progress-track">
+            <div id="labpad-progress-fill" class="labpad-progress-fill"></div>
+          </div>
+          <div id="labpad-body" class="labpad-body">
+            <ul id="labpad-steps" class="labpad-steps"></ul>
+            <div id="labpad-hint" class="labpad-hint"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLLAPSIBLE TELEMETRY & GRAPH PANEL -->
+      <aside id="telemetry-panel" class="telemetry-panel" aria-label="Telemetry and Graphs">
+        <div class="drawer-header">
+          <span class="drawer-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M3 3v18h18"/>
+              <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+            </svg>
+            Telemetry &amp; Data
+          </span>
+          <button id="btn-close-telemetry" class="icon-btn-sm" type="button" title="Collapse Panel">✕</button>
+        </div>
+
+        <div class="telemetry-scroll">
+          <!-- Live Sensor Readouts -->
+          <div class="readout-grid">
+            <div class="readout-card">
+              <span class="readout-label">Live pH</span>
+              <span id="val-ph" class="readout-value cyan">7.00</span>
+            </div>
+            <div class="readout-card">
+              <span class="readout-label">Temperature</span>
+              <span id="val-temp" class="readout-value">22.0 °C</span>
+            </div>
+            <div class="readout-card">
+              <span class="readout-label">Volume Added</span>
+              <span id="val-vol" class="readout-value">0.0 mL</span>
+            </div>
+            <div class="readout-card">
+              <span class="readout-label">Flask Volume</span>
+              <span id="val-total-vol" class="readout-value">0.0 mL</span>
+            </div>
+          </div>
+
+          <!-- Live Chart.js Curve -->
+          <div class="chart-card">
+            <div class="card-subtitle">
+              <span id="chart-title">pH vs. Volume (mL)</span>
+              <span id="chart-points-count" style="font-size:10px;color:var(--slate-500);">0 pts</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="telemetry-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Automated Observation Table -->
+          <div class="chart-card">
+            <div class="card-subtitle">
+              <span>Observation Table</span>
+              <span id="obs-status" style="font-size:10px;color:var(--cyan-700);">In Progress</span>
+            </div>
+            <table class="obs-table">
+              <tbody>
+                <tr>
+                  <th>Initial Reading</th>
+                  <td id="obs-initial">—</td>
+                </tr>
+                <tr>
+                  <th>Final Reading</th>
+                  <td id="obs-final">—</td>
+                </tr>
+                <tr>
+                  <th>Titre / Result</th>
+                  <td id="obs-result">Awaiting reaction</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="margin-top:4px;">
+              <div class="readout-label" style="margin-bottom:4px;">Balanced Chemical Equation</div>
+              <div id="obs-equation" class="equation-box">HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================================
+       * 1. CATALOG DEFINITIONS (TOOLS, REAGENTS, EXPERIMENTS)
+       * ========================================================================== */
+      const TOOL_CATALOG = [
+        // Glassware
+        { id: 'beaker', name: 'Beaker', category: 'Glassware', icon: '🥛', desc: '250 mL Borosilicate Beaker' },
+        { id: 'conical-flask', name: 'Conical Flask', category: 'Glassware', icon: '⚗️', desc: '250 mL Erlenmeyer Flask' },
+        { id: 'burette', name: 'Burette', category: 'Glassware', icon: '🧪', desc: '50 mL Graduated Burette & Stand' },
+        { id: 'test-tube-rack', name: 'Test Tube Rack', category: 'Glassware', icon: '🧫', desc: '4-Slot Test Tube Rack' },
+        { id: 'volumetric-flask', name: 'Volumetric Flask', category: 'Glassware', icon: '🫧', desc: '100 mL Class-A Volumetric Flask' },
+        { id: 'graduated-cylinder', name: 'Graduated Cylinder', category: 'Glassware', icon: '📏', desc: '50 mL Measuring Cylinder' },
+
+        // Heating & Measuring
+        { id: 'bunsen-burner', name: 'Bunsen Burner', category: 'Heating & Measuring', icon: '🔥', desc: 'Adjustable Gas Burner' },
+        { id: 'ph-meter', name: 'Digital pH Meter', category: 'Heating & Measuring', icon: '📟', desc: 'Live Glass Electrode Probe' },
+        { id: 'thermometer', name: 'Digital Thermometer', category: 'Heating & Measuring', icon: '🌡️', desc: 'High-Precision Thermal Probe' },
+        { id: 'magnetic-stirrer', name: 'Magnetic Stirrer', category: 'Heating & Measuring', icon: '🌀', desc: 'Variable-Speed PTFE Stirrer' },
+
+        // Reagents
+        { id: 'hcl', name: 'HCl (0.1–1 M)', category: 'Reagents', icon: '💧', formula: 'HCl', color: '#dff7ff', isReagent: true },
+        { id: 'naoh', name: 'NaOH (0.1 M)', category: 'Reagents', icon: '💧', formula: 'NaOH', color: '#e0f2fe', isReagent: true },
+        { id: 'phenolphthalein', name: 'Phenolphthalein', category: 'Reagents', icon: '🩷', formula: 'C₂₀H₁₄O₄', color: '#fce7f3', isReagent: true },
+        { id: 'mg-strip', name: 'Magnesium Strip', category: 'Reagents', icon: '🪙', formula: 'Mg(s)', color: '#cbd5e1', isReagent: true },
+        { id: 'pb-no3-2', name: 'Pb(NO₃)₂', category: 'Reagents', icon: '🧴', formula: 'Pb(NO₃)₂', color: '#e6f4fa', isReagent: true },
+        { id: 'ki', name: 'KI Solution', category: 'Reagents', icon: '🧴', formula: 'KI', color: '#fef9c3', isReagent: true }
+      ];
+
+      const EXPERIMENTS = {
+        titration: {
+          id: 'titration',
+          name: 'Acid-Base Titration',
+          equation: 'HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)',
+          chartTitle: 'pH vs. NaOH Volume (mL)',
+          xLabel: 'NaOH Volume Added (mL)',
+          yLabel: 'pH',
+          yMin: 0,
+          yMax: 14,
+          defaultTools: ['conical-flask', 'burette', 'magnetic-stirrer', 'ph-meter', 'hcl', 'naoh', 'phenolphthalein'],
+          steps: [
+            { id: 'add-hcl', text: 'Add 25.0 mL of 0.10 M HCl to the Conical Flask.' },
+            { id: 'add-ind', text: 'Add 3 drops of Phenolphthalein indicator.' },
+            { id: 'start-stir', text: 'Switch ON the Magnetic Stirrer for uniform mixing.' },
+            { id: 'titrate', text: 'Open Burette Stopcock to add NaOH until pale pink endpoint (pH ≥ 8.2).' },
+            { id: 'close-valve', text: 'Close Stopcock near equivalence (~25.0 mL) to lock final reading.' }
+          ],
+          initialReading: '0.00 mL NaOH (pH 1.00)'
+        },
+        exothermic: {
+          id: 'exothermic',
+          name: 'Exothermic Reaction',
+          equation: 'Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g)↑ + Heat',
+          chartTitle: 'Temperature (°C) vs. Time (s)',
+          xLabel: 'Time (s)',
+          yLabel: 'Temp (°C)',
+          yMin: 15,
+          yMax: 85,
+          defaultTools: ['conical-flask', 'thermometer', 'ph-meter', 'hcl', 'mg-strip'],
+          steps: [
+            { id: 'add-hcl', text: 'Pour 30.0 mL of HCl into the Conical Flask.' },
+            { id: 'check-temp', text: 'Ensure Digital Thermometer is active to track thermal spike.' },
+            { id: 'add-mg', text: 'Drop the Magnesium Strip (Mg) into the acid.' },
+            { id: 'observe-peak', text: 'Observe vigorous H₂ bubbles and temperature rise to peak (> 55 °C).' }
+          ],
+          initialReading: '22.0 °C (Ambient)'
+        },
+        precipitation: {
+          id: 'precipitation',
+          name: 'Precipitation Reaction',
+          equation: 'Pb(NO₃)₂(aq) + 2KI(aq) → PbI₂(s)↓ + 2KNO₃(aq)',
+          chartTitle: 'PbI₂ Precipitate Yield (%) vs. KI Volume (mL)',
+          xLabel: 'KI Volume Added (mL)',
+          yLabel: 'Precipitate (%)',
+          yMin: 0,
+          yMax: 105,
+          defaultTools: ['conical-flask', 'beaker', 'graduated-cylinder', 'pb-no3-2', 'ki'],
+          steps: [
+            { id: 'add-pb', text: 'Add 20.0 mL Lead(II) Nitrate Pb(NO₃)₂ into the Conical Flask.' },
+            { id: 'add-ki-1', text: 'Add Potassium Iodide (KI) to initiate double displacement.' },
+            { id: 'add-ki-full', text: 'Continue adding KI until bright yellow PbI₂ precipitate saturates (≥ 20 mL).' }
+          ],
+          initialReading: '0.0 mL KI (Clear Solution)'
+        },
+        sandbox: {
+          id: 'sandbox',
+          name: 'Open Sandbox',
+          equation: 'Free-Form Mixing & Thermal Dynamics',
+          chartTitle: 'Temperature (°C) & pH Live Trace',
+          xLabel: 'Time (s)',
+          yLabel: 'Temp (°C)',
+          yMin: 15,
+          yMax: 110,
+          defaultTools: ['conical-flask', 'beaker', 'burette', 'bunsen-burner', 'magnetic-stirrer', 'ph-meter', 'thermometer', 'hcl', 'naoh', 'phenolphthalein', 'mg-strip', 'pb-no3-2', 'ki'],
+          steps: [
+            { id: 'mix', text: 'Toggle any glassware, heating tools, or reagents from the Tools drawer.' },
+            { id: 'react', text: 'Pour or drag reagents into the flask to observe pH, gas, heat, or precipitate.' },
+            { id: 'heat', text: 'Use the Bunsen Burner or Magnetic Stirrer to explore thermal & mixing effects.' }
+          ],
+          initialReading: '22.0 °C • pH 7.00'
+        }
+      };
+
+      /* ==========================================================================
+       * 2. CENTRALIZED SHARED STATE ENGINE (labState)
+       * ========================================================================== */
+      const labState = {
+        experimentId: 'titration',
+        mode: '3d', // '3d' or '2d'
+        webglAvailable: true,
+        activeContainerId: 'conical-flask',
+        volumeAdded: 0.0,       // Titration NaOH or KI volume added (mL)
+        buretteVolume: 50.0,    // Remaining liquid in burette (mL)
+        flaskVolume: 0.0,       // Total liquid inside conical flask (mL)
+        containerVolumesMl: { beaker: 0, 'conical-flask': 0, burette: 50 },
+        hclMoles: 0.0,          // mol H+ added
+        naohMoles: 0.0,         // mol OH- added
+        pbMoles: 0.0,           // mol Pb2+ added
+        kiMoles: 0.0,           // mol I- added
+        mgMass: 0.0,            // remaining reactive Mg (arbitrary units 0..1)
+        ph: 7.00,
+        temperature: 22.0,
+        indicatorAdded: false,
+        indicatorColor: 'rgba(216, 243, 252, 0.45)',
+        liquidHex: 0xd8f3fc,
+        liquidOpacity: 0.45,
+        precipitateLevel: 0.0,  // 0..1
+        precipitateHex: 0xfacc15,
+        beakerHex: 0xd8f3fc,
+        beakerOpacity: 0.46,
+        beakerColor: 'rgba(205, 242, 252, 0.48)',
+        beakerPrecipitateLevel: 0.0,
+        beakerPrecipitateHex: 0xfacc15,
+        beakerGasRate: 0.0,
+        reactionOverride: null,
+        beakerReactionOverride: null,
+        gasRate: 0.0,           // 0..1
+        stirring: false,
+        heating: false,
+        flameIntensity: 0.0,
+        stopcockOpen: false,
+        progress: 0,
+        completed: false,
+        elapsedTime: 0,
+        lastSampleTime: -1,
+        activeTools: new Set(),
+        reagentsUsed: new Set(),
+        dataPoints: [],
+        initialReading: '0.00 mL NaOH (pH 1.00)',
+        finalReading: '—',
+        resultText: 'Awaiting reaction',
+        lastReportedProgress: -1
+      };
+
+      window.labState = labState;
+
+      /* ==========================================================================
+       * 3. DOM REFERENCES & TOAST HELPER
+       * ========================================================================== */
+      const dom = {
+        statusBadge: document.getElementById('status-badge'),
+        statusText: document.getElementById('status-text'),
+        expSelect: document.getElementById('experiment-select'),
+        btnMode2d: document.getElementById('btn-mode-2d'),
+        btnMode3d: document.getElementById('btn-mode-3d'),
+        btnToggleTools: document.getElementById('btn-toggle-tools'),
+        btnCloseTools: document.getElementById('btn-close-tools'),
+        btnToggleTelemetry: document.getElementById('btn-toggle-telemetry'),
+        btnCloseTelemetry: document.getElementById('btn-close-telemetry'),
+        btnReset: document.getElementById('btn-reset'),
+        btnFullscreen: document.getElementById('btn-fullscreen'),
+        toolsDrawer: document.getElementById('tools-drawer'),
+        toolsList: document.getElementById('tools-list'),
+        telemetryPanel: document.getElementById('telemetry-panel'),
+        activeContainerChip: document.getElementById('active-container-chip'),
+        analysisMonitor: document.getElementById('analysis-monitor'),
+        analysisRoughTitre: document.getElementById('analysis-rough-titre'),
+        analysisFinalBurette: document.getElementById('analysis-final-burette'),
+        analysisTitre: document.getElementById('analysis-titre'),
+        btnToggleAnalysis: document.getElementById('btn-toggle-analysis'),
+        stageContainer: document.getElementById('stage-container'),
+        canvas3dMount: document.getElementById('canvas-3d-mount'),
+        canvas2d: document.getElementById('canvas-2d'),
+        cameraPresetsBar: document.getElementById('camera-presets-bar'),
+        qaStopcock: document.getElementById('qa-stopcock'),
+        qaDrop: document.getElementById('qa-drop'),
+        qaStir: document.getElementById('qa-stir'),
+        qaHeat: document.getElementById('qa-heat'),
+        tooltip: document.getElementById('stage-tooltip'),
+        labpadPct: document.getElementById('labpad-pct'),
+        labpadFill: document.getElementById('labpad-progress-fill'),
+        labpadSteps: document.getElementById('labpad-steps'),
+        labpadHint: document.getElementById('labpad-hint'),
+        labpadBody: document.getElementById('labpad-body'),
+        btnMinimizeLabpad: document.getElementById('btn-minimize-labpad'),
+        valPh: document.getElementById('val-ph'),
+        valTemp: document.getElementById('val-temp'),
+        valVol: document.getElementById('val-vol'),
+        valTotalVol: document.getElementById('val-total-vol'),
+        chartTitle: document.getElementById('chart-title'),
+        chartPointsCount: document.getElementById('chart-points-count'),
+        telemetryChartCanvas: document.getElementById('telemetry-chart'),
+        obsStatus: document.getElementById('obs-status'),
+        obsInitial: document.getElementById('obs-initial'),
+        obsFinal: document.getElementById('obs-final'),
+        obsResult: document.getElementById('obs-result'),
+        obsEquation: document.getElementById('obs-equation'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2600);
+      }
+
+      /* ==========================================================================
+       * 4. CHEMISTRY & THERMODYNAMICS CALCULATION ENGINE
+       * ========================================================================== */
+      function computeExactPH() {
+        const volL = Math.max(0.005, labState.flaskVolume / 1000);
+        const netH = labState.hclMoles - labState.naohMoles;
+        const Kw = 1e-14;
+
+        if (Math.abs(netH) < 1e-9 && labState.hclMoles === 0 && labState.naohMoles === 0) {
+          // Neutral or weak salt effects
+          if (labState.pbMoles > 0) return 5.65;
+          return 7.00;
+        }
+        if (netH >= 0) {
+          const ca = netH / volL;
+          const hPlus = (ca + Math.sqrt(ca * ca + 4 * Kw)) / 2;
+          return Math.max(0.2, Math.min(13.8, -Math.log10(hPlus)));
+        } else {
+          const cb = (-netH) / volL;
+          const ohMinus = (cb + Math.sqrt(cb * cb + 4 * Kw)) / 2;
+          const pOH = -Math.log10(ohMinus);
+          return Math.max(0.2, Math.min(13.8, 14.0 - pOH));
+        }
+      }
+
+      function hexStringToRgba(hexStr, opacity) {
+        const clean = String(hexStr || '#cdf2fc').replace('#', '');
+        const num = parseInt(clean.length === 3 ? clean.replace(/(.)/g, '$1$1') : clean, 16);
+        if (!Number.isFinite(num)) return { num: 0xcdf2fc, rgba: 'rgba(205, 242, 252, 0.48)' };
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        const a = Math.max(0.25, Math.min(0.95, Number(opacity) || 0.55));
+        return { num, rgba: `rgba(${r}, ${g}, ${b}, ${a.toFixed(2)})`, opacity: a };
+      }
+
+      function computeVisualColor() {
+        const ov = labState.reactionOverride;
+        if (ov && (ov.matchedRuleId || ov.liquidColorHex)) {
+          const c = hexStringToRgba(ov.liquidColorHex, ov.liquidOpacity);
+          labState.indicatorColor = c.rgba;
+          labState.liquidHex = c.num;
+          labState.liquidOpacity = c.opacity;
+          if (ov.precipitateColor) {
+            labState.precipitateHex = hexStringToRgba(ov.precipitateColor, 1).num;
+          }
+          if (typeof ov.precipitateLevel === 'number') {
+            labState.precipitateLevel = Math.max(labState.precipitateLevel, ov.precipitateLevel);
+          }
+          if (typeof ov.gasRate === 'number' && ov.gasRate > 0) {
+            labState.gasRate = Math.max(labState.gasRate, ov.gasRate);
+          }
+          return;
+        }
+
+        // Priority: PbI2 Yellow Precipitate -> Phenolphthalein Pink -> Clear Aqueous
+        if (labState.precipitateLevel > 0.02) {
+          const p = Math.min(1, labState.precipitateLevel);
+          // Blend pale water -> vivid canary yellow (#facc15)
+          const r = Math.round(216 + (250 - 216) * p);
+          const g = Math.round(243 + (204 - 243) * p);
+          const b = Math.round(252 + (21 - 252) * p);
+          const a = 0.55 + 0.38 * p;
+          labState.indicatorColor = `rgba(${r}, ${g}, ${b}, ${a.toFixed(2)})`;
+          labState.liquidHex = (r << 16) | (g << 8) | b;
+          labState.liquidOpacity = a;
+          labState.precipitateHex = 0xfacc15;
+          return;
+        }
+
+        if (labState.indicatorAdded && labState.ph >= 8.2) {
+          // Smooth transition from pale blush (8.2) to vivid magenta (10.0)
+          const t = Math.min(1, (labState.ph - 8.2) / 1.6);
+          const r = Math.round(248 - 25 * t);
+          const g = Math.round(187 - 148 * t);
+          const b = Math.round(216 - 97 * t);
+          const a = 0.55 + 0.30 * t;
+          labState.indicatorColor = `rgba(${r}, ${g}, ${b}, ${a.toFixed(2)})`;
+          labState.liquidHex = (r << 16) | (g << 8) | b;
+          labState.liquidOpacity = a;
+          return;
+        }
+
+        // Default clear cyan-tinted laboratory solution
+        labState.indicatorColor = 'rgba(205, 242, 252, 0.48)';
+        labState.liquidHex = 0xcdf2fc;
+        labState.liquidOpacity = 0.46;
+      }
+
+      function emitProgressAndCompletion() {
+        const pct = Math.round(labState.progress);
+        if (pct !== labState.lastReportedProgress) {
+          labState.lastReportedProgress = pct;
+          if (typeof window.onProgressUpdate === 'function') {
+            try { window.onProgressUpdate(pct); } catch (e) { console.warn(e); }
+          }
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'CHEMBLAB_PROGRESS', percent: pct, experimentId: labState.experimentId }, '*');
+            }
+          } catch (_) {}
+        }
+
+        if (pct >= 100 && !labState.completed) {
+          labState.completed = true;
+          const exp = EXPERIMENTS[labState.experimentId];
+          const report = {
+            experimentId: labState.experimentId,
+            experimentName: exp.name,
+            equation: exp.equation,
+            initialReading: labState.initialReading,
+            finalReading: labState.finalReading,
+            result: labState.resultText,
+            volumeAddedMl: Number(labState.volumeAdded.toFixed(2)),
+            finalPh: Number(labState.ph.toFixed(2)),
+            finalTemperatureC: Number(labState.temperature.toFixed(1)),
+            dataPoints: labState.dataPoints.slice(),
+            completedAt: new Date().toISOString()
+          };
+          showToast(`Experiment Complete: ${exp.name}!`);
+          if (typeof window.onExperimentComplete === 'function') {
+            try { window.onExperimentComplete(report); } catch (e) { console.warn(e); }
+          }
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'CHEMBLAB_COMPLETE', report }, '*');
+            }
+          } catch (_) {}
+        }
+      }
+
+      function evaluateExperimentProgress() {
+        const id = labState.experimentId;
+        let stepStates = [];
+        let hint = '';
+        let pct = 0;
+
+        if (id === 'titration') {
+          const s1 = labState.reagentsUsed.has('hcl');
+          const s2 = labState.indicatorAdded;
+          const s3 = labState.stirring;
+          const s4 = s1 && s2 && labState.ph >= 8.2;
+          const s5 = s4 && !labState.stopcockOpen;
+          stepStates = [s1, s2, s3, s4, s5];
+
+          if (!s1) hint = 'Hint: Click or drag the HCl bottle onto the Conical Flask to add 25.0 mL of 0.10 M HCl.';
+          else if (!s2) hint = 'Hint: Add Phenolphthalein indicator so the equivalence point turns pale pink.';
+          else if (!s3) hint = 'Hint: Click the Magnetic Stirrer (or Stir button) to spin the stir bar.';
+          else if (!s4) hint = 'Hint: Open the Burette Stopcock or tap "+1 mL" to titrate NaOH until pH ≥ 8.2 (~25.0 mL).';
+          else if (!s5) hint = 'Hint: Endpoint reached! Close the Burette Stopcock to record your final titre.';
+          else hint = 'Complete! Titration endpoint locked. Review your sigmoid pH curve on the right.';
+
+          pct = (stepStates.filter(Boolean).length / 5) * 100;
+          if (s4) {
+            labState.finalReading = `${labState.volumeAdded.toFixed(2)} mL NaOH (pH ${labState.ph.toFixed(2)})`;
+            labState.resultText = `Titre = ${labState.volumeAdded.toFixed(2)} mL`;
+          } else if (s1) {
+            labState.resultText = `Titrating (${labState.volumeAdded.toFixed(1)} mL added)`;
+          }
+        } else if (id === 'exothermic') {
+          const s1 = labState.reagentsUsed.has('hcl');
+          const s2 = labState.activeTools.has('thermometer');
+          const s3 = labState.reagentsUsed.has('mg-strip');
+          const s4 = s1 && s3 && labState.temperature >= 52.0;
+          stepStates = [s1, s2, s3, s4];
+
+          if (!s1) hint = 'Hint: Add HCl into the Conical Flask to prepare the acid bath.';
+          else if (!s2) hint = 'Hint: Enable the Digital Thermometer in the Tools drawer to monitor temperature.';
+          else if (!s3) hint = 'Hint: Click or drag the Magnesium Strip into the flask to start the reaction.';
+          else if (!s4) hint = 'Hint: Exothermic reaction in progress! Watch the H₂ bubbles and Temperature vs. Time curve.';
+          else hint = 'Complete! Peak exothermic temperature recorded with vigorous H₂ gas evolution.';
+
+          pct = (stepStates.filter(Boolean).length / 4) * 100;
+          if (s3) {
+            labState.finalReading = `${labState.temperature.toFixed(1)} °C (ΔT +${(labState.temperature - 22.0).toFixed(1)} °C)`;
+            labState.resultText = s4 ? 'Exothermic Peak Confirmed' : 'Reacting (H₂ Effervescence)';
+          }
+        } else if (id === 'precipitation') {
+          const s1 = labState.reagentsUsed.has('pb-no3-2');
+          const s2 = s1 && labState.reagentsUsed.has('ki');
+          const s3 = s1 && labState.precipitateLevel >= 0.85;
+          stepStates = [s1, s2, s3];
+
+          if (!s1) hint = 'Hint: Add Lead(II) Nitrate Pb(NO₃)₂ into the Conical Flask first.';
+          else if (!s2) hint = 'Hint: Pour or drag KI Solution into the flask to trigger double displacement.';
+          else if (!s3) hint = 'Hint: Add another dose of KI Solution to reach full bright-yellow PbI₂ saturation.';
+          else hint = 'Complete! Bright canary-yellow PbI₂ precipitate settled cleanly at the bottom.';
+
+          pct = (stepStates.filter(Boolean).length / 3) * 100;
+          if (s2) {
+            const yieldPct = Math.min(100, Math.round(labState.precipitateLevel * 100));
+            labState.finalReading = `${labState.volumeAdded.toFixed(1)} mL KI (${yieldPct}% PbI₂)`;
+            labState.resultText = s3 ? 'Bright yellow PbI₂ precipitate' : `Precipitating (${yieldPct}%)`;
+          }
+        } else {
+          // Open Sandbox
+          const s1 = labState.activeTools.size >= 4;
+          const s2 = labState.reagentsUsed.size >= 2;
+          const s3 = labState.heating || labState.stirring || labState.reagentsUsed.size >= 3;
+          stepStates = [s1, s2, s3];
+          hint = 'Sandbox Mode: Drag/click any reagent bottle, adjust Bunsen Burner flame, or inspect live telemetry freely.';
+          pct = Math.min(100, Math.round(((s1 ? 33 : 0) + (s2 ? 33 : 0) + (s3 ? 34 : 0))));
+          labState.finalReading = `${labState.temperature.toFixed(1)} °C • pH ${labState.ph.toFixed(2)}`;
+          labState.resultText = labState.precipitateLevel > 0.1
+            ? 'Yellow PbI₂ present'
+            : (labState.gasRate > 0.1 ? 'H₂ gas evolving' : 'Free mixing active');
+        }
+
+        labState.progress = Math.max(0, Math.min(100, pct));
+        renderLabPad(stepStates, hint);
+        emitProgressAndCompletion();
+      }
+
+      /* ==========================================================================
+       * 5. REAGENT DISPENSING & ACTIONS
+       * ========================================================================== */
+      function recordDataPoint(force) {
+        const id = labState.experimentId;
+        let x, y;
+        if (id === 'titration') {
+          x = Number(labState.volumeAdded.toFixed(2));
+          y = Number(labState.ph.toFixed(2));
+        } else if (id === 'exothermic' || id === 'sandbox') {
+          x = Number(labState.elapsedTime.toFixed(1));
+          y = Number(labState.temperature.toFixed(1));
+        } else if (id === 'precipitation') {
+          x = Number(labState.volumeAdded.toFixed(1));
+          y = Number((labState.precipitateLevel * 100).toFixed(1));
+        }
+
+        const last = labState.dataPoints[labState.dataPoints.length - 1];
+        if (!force && last && Math.abs(last.x - x) < 0.25 && Math.abs(last.y - y) < 0.08) return;
+
+        labState.dataPoints.push({ x, y, ph: labState.ph, temp: labState.temperature, vol: labState.volumeAdded });
+        if (labState.dataPoints.length > 140) labState.dataPoints.shift();
+        updateChart();
+      }
+
+      function addReagent(reagentId, amountOverride, finalVolumeMl) {
+        const volumeByReagent = {
+          hcl: amountOverride ?? (labState.experimentId === 'exothermic' ? 30 : 25),
+          naoh: amountOverride ?? 5,
+          phenolphthalein: 0.5,
+          'pb-no3-2': amountOverride ?? 20,
+          ki: amountOverride ?? 10
+        };
+        const volumeToAdd = volumeByReagent[reagentId] ?? 0;
+        const projectedVolumeMl = Number.isFinite(finalVolumeMl)
+          ? finalVolumeMl
+          : labState.flaskVolume + volumeToAdd;
+        if (
+          !['hcl', 'naoh', 'phenolphthalein', 'mg-strip', 'pb-no3-2', 'ki'].includes(reagentId) ||
+          !Number.isFinite(volumeToAdd) ||
+          volumeToAdd < 0 ||
+          !Number.isFinite(projectedVolumeMl) ||
+          projectedVolumeMl < 0 ||
+          projectedVolumeMl > 250 ||
+          (!Number.isFinite(finalVolumeMl) && labState.flaskVolume + volumeToAdd > 250)
+        ) {
+          showToast('Invalid amount or conical flask capacity exceeded (250 mL).');
+          return false;
+        }
+        if (!labState.activeTools.has('conical-flask') && !labState.activeTools.has('beaker')) {
+          labState.activeTools.add('conical-flask');
+        }
+        labState.reagentsUsed.add(reagentId);
+
+        if (reagentId === 'hcl') {
+          const vol = volumeToAdd;
+          const conc = labState.experimentId === 'exothermic' ? 1.0 : 0.10;
+          labState.flaskVolume += vol;
+          labState.hclMoles += conc * (vol / 1000);
+          showToast(`Added ${vol} mL HCl (${conc} M) to Flask`);
+        } else if (reagentId === 'naoh') {
+          const vol = volumeToAdd;
+          labState.flaskVolume += vol;
+          labState.volumeAdded += vol;
+          labState.naohMoles += 0.10 * (vol / 1000);
+          showToast(`Added ${vol.toFixed(1)} mL NaOH (0.10 M)`);
+        } else if (reagentId === 'phenolphthalein') {
+          labState.indicatorAdded = true;
+          labState.flaskVolume += volumeToAdd;
+          showToast('Added Phenolphthalein indicator (3 drops)');
+        } else if (reagentId === 'mg-strip') {
+          labState.mgMass = Math.min(1.0, labState.mgMass + 0.9);
+          showToast('Dropped Magnesium Strip into Flask');
+        } else if (reagentId === 'pb-no3-2') {
+          const vol = volumeToAdd;
+          labState.flaskVolume += vol;
+          labState.pbMoles += 0.10 * (vol / 1000);
+          showToast(`Added ${vol} mL Pb(NO₃)₂ to Flask`);
+        } else if (reagentId === 'ki') {
+          const vol = volumeToAdd;
+          labState.flaskVolume += vol;
+          labState.volumeAdded += vol;
+          labState.kiMoles += 0.20 * (vol / 1000);
+          showToast(`Added ${vol} mL KI Solution to Flask`);
+        }
+        if (Number.isFinite(finalVolumeMl)) labState.flaskVolume = finalVolumeMl;
+        labState.containerVolumesMl['conical-flask'] = labState.flaskVolume;
+
+        // Update precipitation yield if both Pb2+ and I- are present
+        if (labState.pbMoles > 0 && labState.kiMoles > 0) {
+          const maxReact = Math.min(labState.pbMoles, labState.kiMoles / 2);
+          labState.precipitateLevel = Math.min(1.0, maxReact / 0.0018);
+        }
+
+        // Trigger splash visual in both engines
+        triggerPourRipple();
+        labState.ph = computeExactPH();
+        computeVisualColor();
+        recordDataPoint(true);
+        syncBenchVisibility();
+        updateAllUI();
+      }
+
+      function dispenseBuretteStep(ml) {
+        if (!Number.isFinite(ml) || ml <= 0) {
+          showToast('Dispensed volume must be greater than 0 mL.');
+          return false;
+        }
+        if (!labState.activeTools.has('burette')) {
+          labState.activeTools.add('burette');
+          syncBenchVisibility();
+        }
+        if (labState.buretteVolume <= 0.05) {
+          labState.stopcockOpen = false;
+          showToast('Burette empty! Reset or refill.');
+          updateAllUI();
+          return;
+        }
+        const actual = Math.min(ml, labState.buretteVolume);
+        if (labState.flaskVolume + actual > 250) {
+          labState.stopcockOpen = false;
+          showToast('Conical flask capacity exceeded (250 mL).');
+          updateAllUI();
+          return false;
+        }
+        labState.buretteVolume = Math.max(0, labState.buretteVolume - actual);
+        labState.volumeAdded += actual;
+        labState.containerVolumesMl.burette = labState.buretteVolume;
+        labState.flaskVolume += actual;
+        labState.containerVolumesMl['conical-flask'] = labState.flaskVolume;
+
+        // In precipitation mode if user uses burette, dispense KI; otherwise dispense NaOH
+        if (labState.experimentId === 'precipitation') {
+          labState.kiMoles += 0.20 * (actual / 1000);
+          if (labState.pbMoles > 0) {
+            const maxReact = Math.min(labState.pbMoles, labState.kiMoles / 2);
+            labState.precipitateLevel = Math.min(1.0, maxReact / 0.0018);
+          }
+          labState.reagentsUsed.add('ki');
+        } else {
+          labState.naohMoles += 0.10 * (actual / 1000);
+          labState.reagentsUsed.add('naoh');
+        }
+
+        labState.ph = computeExactPH();
+        computeVisualColor();
+        recordDataPoint(false);
+        triggerDropletVisual();
+        updateAllUI();
+        return true;
+      }
+
+      function toggleTool(toolId) {
+        const meta = TOOL_CATALOG.find(t => t.id === toolId);
+        if (!meta) return;
+        if (labState.activeTools.has(toolId)) {
+          labState.activeTools.delete(toolId);
+          if (toolId === 'magnetic-stirrer') labState.stirring = false;
+          if (toolId === 'bunsen-burner') { labState.heating = false; labState.flameIntensity = 0; }
+          if (toolId === 'burette') labState.stopcockOpen = false;
+          showToast(`Removed ${meta.name} from bench`);
+        } else {
+          labState.activeTools.add(toolId);
+          showToast(`Placed ${meta.name} on bench`);
+        }
+        syncBenchVisibility();
+        updateAllUI();
+      }
+
+      /* ==========================================================================
+       * 6. CHART.JS + FALLBACK RENDERER
+       * ========================================================================== */
+      let telemetryChart = null;
+
+      function initChart() {
+        const ctx = dom.telemetryChartCanvas.getContext('2d');
+        if (typeof Chart === 'undefined') {
+          drawFallbackChart();
+          return;
+        }
+        if (telemetryChart) {
+          telemetryChart.destroy();
+          telemetryChart = null;
+        }
+        const exp = EXPERIMENTS[labState.experimentId];
+        telemetryChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            datasets: [{
+              label: exp.yLabel,
+              data: [],
+              borderColor: '#06b6d4',
+              backgroundColor: 'rgba(6, 182, 212, 0.14)',
+              borderWidth: 2.5,
+              pointRadius: 2.8,
+              pointBackgroundColor: '#0891b2',
+              fill: true,
+              tension: 0.28
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 120 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                titleFont: { size: 11 },
+                bodyFont: { size: 11 }
+              }
+            },
+            scales: {
+              x: {
+                type: 'linear',
+                min: 0,
+                suggestedMax: labState.experimentId === 'titration' ? 50 : 30,
+                title: { display: true, text: exp.xLabel, font: { size: 10, weight: 'bold' }, color: '#475569' },
+                ticks: { font: { size: 10 }, color: '#64748b' },
+                grid: { color: 'rgba(148, 163, 184, 0.15)' }
+              },
+              y: {
+                min: exp.yMin,
+                max: exp.yMax,
+                title: { display: true, text: exp.yLabel, font: { size: 10, weight: 'bold' }, color: '#475569' },
+                ticks: { font: { size: 10 }, color: '#64748b' },
+                grid: { color: 'rgba(148, 163, 184, 0.15)' }
+              }
+            }
+          }
+        });
+        dom.btnToggleAnalysis.addEventListener('click', () => {
+          const collapsed = dom.analysisMonitor.classList.toggle('collapsed');
+          dom.btnToggleAnalysis.textContent = collapsed ? '+' : '−';
+          dom.btnToggleAnalysis.setAttribute(
+            'aria-label',
+            collapsed ? 'Expand analysis table' : 'Collapse analysis table'
+          );
+        });
+      }
+
+      function drawFallbackChart() {
+        const canvas = dom.telemetryChartCanvas;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(240, rect.width);
+        canvas.height = 178;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 2;
+        const pts = labState.dataPoints;
+        if (pts.length > 1) {
+          const maxX = Math.max(10, ...pts.map(p => p.x));
+          const exp = EXPERIMENTS[labState.experimentId];
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            const px = 28 + (p.x / maxX) * (canvas.width - 40);
+            const py = canvas.height - 22 - ((p.y - exp.yMin) / (exp.yMax - exp.yMin)) * (canvas.height - 36);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+      }
+
+      function updateChart() {
+        dom.chartPointsCount.textContent = `${labState.dataPoints.length} pts`;
+        if (!telemetryChart) {
+          drawFallbackChart();
+          return;
+        }
+        const exp = EXPERIMENTS[labState.experimentId];
+        telemetryChart.data.datasets[0].label = exp.yLabel;
+        telemetryChart.data.datasets[0].data = labState.dataPoints.map(p => ({ x: p.x, y: p.y }));
+        telemetryChart.options.scales.x.title.text = exp.xLabel;
+        telemetryChart.options.scales.y.title.text = exp.yLabel;
+        telemetryChart.options.scales.y.min = exp.yMin;
+        telemetryChart.options.scales.y.max = exp.yMax;
+        telemetryChart.update('none');
+      }
+
+      /* ==========================================================================
+       * 7. UI RENDERING (TOOLS DRAWER, LABPAD, TELEMETRY)
+       * ========================================================================== */
+      function renderToolsDrawer() {
+        const categories = ['Glassware', 'Heating & Measuring', 'Reagents'];
+        dom.toolsList.innerHTML = '';
+
+        categories.forEach(cat => {
+          const items = TOOL_CATALOG.filter(t => t.category === cat);
+          const section = document.createElement('div');
+          section.innerHTML = `<div class="tool-category-title"><span>${cat}</span><span>${items.length}</span></div>`;
+          const grid = document.createElement('div');
+          grid.className = 'tool-grid';
+
+          items.forEach(item => {
+            const active = labState.activeTools.has(item.id);
+            const card = document.createElement('div');
+            card.className = `tool-card${active ? ' active' : ''}`;
+            card.title = item.desc || `Toggle ${item.name}`;
+
+            card.innerHTML = `
+              <span class="tool-badge"></span>
+              <div class="tool-icon">${item.icon}</div>
+              <div class="tool-name">${item.name}</div>
+              ${item.isReagent ? `<button class="tool-action-pill" type="button">+ Pour</button>` : ''}
+            `;
+
+            card.addEventListener('click', (e) => {
+              if (e.target.classList.contains('tool-action-pill')) {
+                e.stopPropagation();
+                if (!labState.activeTools.has(item.id)) labState.activeTools.add(item.id);
+                addReagent(item.id);
+                return;
+              }
+              toggleTool(item.id);
+            });
+
+            grid.appendChild(card);
+          });
+
+          section.appendChild(grid);
+          dom.toolsList.appendChild(section);
+        });
+      }
+
+      function renderLabPad(stepStates, hintText) {
+        const exp = EXPERIMENTS[labState.experimentId];
+        const pct = Math.round(labState.progress);
+        dom.labpadPct.textContent = `${pct}%`;
+        dom.labpadFill.style.width = `${pct}%`;
+        dom.labpadHint.textContent = hintText;
+
+        let foundCurrent = false;
+        dom.labpadSteps.innerHTML = '';
+        exp.steps.forEach((step, idx) => {
+          const done = Boolean(stepStates[idx]);
+          let isCurrent = false;
+          if (!done && !foundCurrent) {
+            isCurrent = true;
+            foundCurrent = true;
+          }
+          const li = document.createElement('li');
+          li.className = `labpad-step${done ? ' done' : ''}${isCurrent ? ' current' : ''}`;
+          li.innerHTML = `
+            <span class="step-check">${done ? '✓' : idx + 1}</span>
+            <span>${step.text}</span>
+          `;
+          dom.labpadSteps.appendChild(li);
+        });
+      }
+
+      function updateAllUI() {
+        const exp = EXPERIMENTS[labState.experimentId];
+        renderToolsDrawer();
+        evaluateExperimentProgress();
+
+        dom.valPh.textContent = labState.ph.toFixed(2);
+        dom.valTemp.textContent = `${labState.temperature.toFixed(1)} °C`;
+        dom.valVol.textContent = `${labState.volumeAdded.toFixed(1)} mL`;
+        dom.valTotalVol.textContent = `${labState.flaskVolume.toFixed(1)} mL`;
+        const containerNames = {
+          beaker: 'Beaker',
+          'conical-flask': 'Conical Flask',
+          burette: 'Burette'
+        };
+        dom.activeContainerChip.textContent =
+          `Active: ${containerNames[labState.activeContainerId] || 'Conical Flask'}`;
+        if (typeof window.onLabStateUpdate === 'function') {
+          window.onLabStateUpdate({
+            buretteRemainingMl: labState.buretteVolume,
+            flaskVolumeMl: labState.flaskVolume,
+            volumeAddedMl: labState.volumeAdded,
+            ph: labState.ph,
+            temperatureC: labState.temperature
+          });
+        }
+        const titre = labState.volumeAdded.toFixed(2);
+        dom.analysisMonitor.style.display = labState.experimentId === 'titration' ? 'block' : 'none';
+        dom.analysisRoughTitre.textContent =
+          labState.experimentId === 'titration' && labState.ph >= 8.2
+            ? `${titre} mL`
+            : '—';
+        dom.analysisFinalBurette.textContent = titre;
+        dom.analysisTitre.textContent = `${titre} mL`;
+
+        dom.chartTitle.textContent = labState.experimentId === 'titration'
+          ? 'TITRATION CURVE · pH vs Volume (mL)'
+          : exp.chartTitle;
+        dom.obsInitial.textContent = labState.initialReading;
+        dom.obsFinal.textContent = labState.finalReading;
+        dom.obsResult.textContent = labState.resultText;
+        dom.obsEquation.textContent = exp.equation;
+        dom.obsStatus.textContent = labState.completed ? 'Completed ✓' : 'In Progress';
+        dom.obsStatus.style.color = labState.completed ? '#10b981' : '#0e7490';
+
+        // Quick action pills
+        dom.qaStopcock.textContent = `💧 Stopcock: ${labState.stopcockOpen ? 'OPEN' : 'Closed'}`;
+        dom.qaStopcock.classList.toggle('active', labState.stopcockOpen);
+        dom.qaStir.textContent = `🌀 Stir: ${labState.stirring ? 'ON' : 'OFF'}`;
+        dom.qaStir.classList.toggle('active', labState.stirring);
+        dom.qaHeat.textContent = `🔥 Flame: ${labState.heating ? 'ON' : 'OFF'}`;
+        dom.qaHeat.classList.toggle('warn-active', labState.heating);
+
+        // Mode switcher & status badge
+        dom.btnMode2d.classList.toggle('active', labState.mode === '2d');
+        dom.btnMode3d.classList.toggle('active', labState.mode === '3d');
+        dom.btnMode3d.disabled = !labState.webglAvailable;
+        dom.cameraPresetsBar.style.display = labState.mode === '3d' ? 'inline-flex' : 'none';
+
+        if (!labState.webglAvailable) {
+          dom.statusBadge.classList.add('fallback');
+          dom.statusText.textContent = '2D FALLBACK • NO WEBGL';
+        } else {
+          dom.statusBadge.classList.remove('fallback');
+          dom.statusText.textContent = labState.mode === '3d' ? 'LIVE • 3D WEBGL' : 'LIVE • 2D WORKBENCH';
+        }
+
+        update3DReadouts();
+      }
+
+      /* ==========================================================================
+       * 8. MODE 1: 3D INTERACTIVE LAB (THREE.JS r128 PROCEDURAL ENGINE)
+       * ========================================================================== */
+      const threeCtx = {
+        initialized: false,
+        scene: null,
+        camera: null,
+        renderer: null,
+        controls: null,
+        raycaster: null,
+        mouse: null,
+        interactiveMeshes: [],
+        objects: {},
+        droplets: [],
+        bubbles: [],
+        precipParticles: [],
+        flameSprites: [],
+        stirBar: null,
+        liquidMesh: null,
+        buretteLiquidMesh: null,
+        stopcockHandle: null,
+        phCanvas: null,
+        phTexture: null,
+        thermoCanvas: null,
+        thermoTexture: null,
+        camTargetPos: null,
+        camTargetLook: null,
+        rippleTimer: 0,
+        rippleMesh: null,
+        activeTargetRing: null,
+        activeTargetArrow: null,
+        beakerLiquidMesh: null,
+        flaskMeniscusMesh: null,
+        lastFlaskFillRatio: -1
+      };
+
+      function makeLabelTexture(text, subtext, bgHex, accentHex) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bgHex || '#ffffff';
+        ctx.fillRect(0, 0, 256, 128);
+        ctx.fillStyle = accentHex || '#06b6d4';
+        ctx.fillRect(0, 0, 256, 22);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, 250, 122);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 34px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, 128, 72);
+        if (subtext) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 18px Inter, sans-serif';
+          ctx.fillText(subtext, 128, 104);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeBuretteGradTexture() {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 128, 512);
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.82)';
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+        ctx.font = 'bold 18px monospace';
+        for (let i = 0; i <= 50; i += 2) {
+          const y = 26 + (i / 50) * 460;
+          const major = i % 10 === 0;
+          ctx.lineWidth = major ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(42, y);
+          ctx.lineTo(major ? 78 : 62, y);
+          ctx.stroke();
+          if (major) ctx.fillText(String(i), 84, y + 6);
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      function update3DReadouts() {
+        if (!threeCtx.initialized) return;
+        if (threeCtx.phCanvas) {
+          const ctx = threeCtx.phCanvas.getContext('2d');
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, 256, 128);
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(4, 4, 248, 120);
+          ctx.fillStyle = '#22d3ee';
+          ctx.font = 'bold 20px monospace';
+          ctx.fillText('DIGITAL pH METER', 16, 30);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 46px monospace';
+          ctx.fillText(`pH ${labState.ph.toFixed(2)}`, 16, 86);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '16px monospace';
+          ctx.fillText(`${labState.temperature.toFixed(1)} °C  ATC`, 16, 114);
+          threeCtx.phTexture.needsUpdate = true;
+        }
+        if (threeCtx.thermoCanvas) {
+          const ctx = threeCtx.thermoCanvas.getContext('2d');
+          ctx.fillStyle = '#082f49';
+          ctx.fillRect(0, 0, 256, 128);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(4, 4, 248, 120);
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 20px monospace';
+          ctx.fillText('TEMP PROBE', 18, 30);
+          ctx.fillStyle = labState.temperature > 45 ? '#fb923c' : '#ffffff';
+          ctx.font = 'bold 46px monospace';
+          ctx.fillText(`${labState.temperature.toFixed(1)}°C`, 18, 88);
+          threeCtx.thermoTexture.needsUpdate = true;
+        }
+      }
+
+      function initThreeScene() {
+        if (typeof THREE === 'undefined') {
+          throw new Error('Three.js library unavailable');
+        }
+        const mount = dom.canvas3dMount;
+        const width = mount.clientWidth || window.innerWidth;
+        const height = mount.clientHeight || (window.innerHeight - 58);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        renderer.setClearColor(0x0b1220, 1);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        mount.innerHTML = '';
+        mount.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b1220);
+        scene.fog = new THREE.FogExp2(0x0b1220, 0.032);
+
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 60);
+        camera.position.set(0.3, 3.0, 6.2);
+
+        let controls = null;
+        if (typeof THREE.OrbitControls === 'function') {
+          controls = new THREE.OrbitControls(camera, renderer.domElement);
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.07;
+          controls.target.set(0.1, 1.15, 0);
+          controls.minDistance = 2.2;
+          controls.maxDistance = 11.5;
+          controls.maxPolarAngle = Math.PI / 2 - 0.04;
+        }
+
+        // Studio Lighting (Dark Charcoal Lab with Crisp Glass Rim Highlights)
+        const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x0f172a, 0.58);
+        scene.add(hemi);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
+        dirLight.position.set(4.5, 8.5, 5.5);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.near = 1;
+        dirLight.shadow.camera.far = 20;
+        dirLight.shadow.camera.left = -5;
+        dirLight.shadow.camera.right = 5;
+        dirLight.shadow.camera.top = 5;
+        dirLight.shadow.camera.bottom = -5;
+        dirLight.shadow.bias = -0.0005;
+        scene.add(dirLight);
+
+        const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.38);
+        fillLight.position.set(-4.5, 4.0, 3.0);
+        scene.add(fillLight);
+
+        const cyanRim = new THREE.PointLight(0x06b6d4, 0.45, 13);
+        cyanRim.position.set(-3.8, 3.4, -2.5);
+        scene.add(cyanRim);
+
+        // Dark Charcoal Epoxy-Resin Laboratory Bench (No Z-fighting, bounded surface markings)
+        const benchGroup = new THREE.Group();
+        const benchGeo = new THREE.BoxGeometry(9.6, 0.24, 4.4);
+        const benchMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.46, metalness: 0.14 });
+        const bench = new THREE.Mesh(benchGeo, benchMat);
+        bench.position.y = -0.12;
+        bench.receiveShadow = true;
+        benchGroup.add(bench);
+
+        // Edge trim positioned strictly below top surface (no coplanar Z-fighting at y=0)
+        const trimGeo = new THREE.BoxGeometry(9.66, 0.05, 4.46);
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0x0891b2, roughness: 0.35, metalness: 0.25 });
+        const trim = new THREE.Mesh(trimGeo, trimMat);
+        trim.position.y = -0.22;
+        benchGroup.add(trim);
+
+        // Subtle dark slate back splash wall for depth & glass contrast
+        const backWall = new THREE.Mesh(
+          new THREE.BoxGeometry(10.8, 4.6, 0.12),
+          new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.75, metalness: 0.08 })
+        );
+        backWall.position.set(0, 2.1, -2.45);
+        backWall.receiveShadow = true;
+        benchGroup.add(backWall);
+
+        // Bounded subtle bench surface markings (fits strictly inside 9.2 x 4.0 benchtop)
+        const gridPts = [];
+        const gxHalf = 4.6, gzHalf = 2.0, gStep = 0.4;
+        for (let x = -gxHalf; x <= gxHalf + 0.001; x += gStep) {
+          gridPts.push(x, 0.002, -gzHalf, x, 0.002, gzHalf);
+        }
+        for (let z = -gzHalf; z <= gzHalf + 0.001; z += gStep) {
+          gridPts.push(-gxHalf, 0.002, z, gxHalf, 0.002, z);
+        }
+        const gridGeo = new THREE.BufferGeometry();
+        gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts, 3));
+        const gridMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.42 });
+        const benchGrid = new THREE.LineSegments(gridGeo, gridMat);
+        benchGroup.add(benchGrid);
+        scene.add(benchGroup);
+
+        // Shared Materials (FrontSide eliminates DoubleSide transparent sorting glitches)
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xdbeafe,
+          transparent: true,
+          opacity: 0.22,
+          roughness: 0.08,
+          metalness: 0.06,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.08,
+          depthWrite: false,
+          side: THREE.FrontSide
+        });
+        const glassRimMat = new THREE.MeshBasicMaterial({
+          color: 0x94a3b8,
+          transparent: true,
+          opacity: 0.48,
+          side: THREE.DoubleSide
+        });
+        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.85 });
+        const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.65 });
+        const whiteBodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.28, metalness: 0.12 });
+        const cyanAccentMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.3, metalness: 0.18 });
+
+        function tagInteractive(mesh, actionType, payload, label) {
+          mesh.userData = { actionType, payload, label };
+          threeCtx.interactiveMeshes.push(mesh);
+        }
+
+        // ---- 1. MAGNETIC STIRRER ----
+        const stirrerGroup = new THREE.Group();
+        const stirBase = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.20, 1.35), whiteBodyMat);
+        stirBase.position.y = 0.10;
+        stirBase.castShadow = true;
+        stirBase.receiveShadow = true;
+        stirrerGroup.add(stirBase);
+
+        const stirPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.04, 32), chromeMat);
+        stirPlate.position.y = 0.22;
+        stirPlate.receiveShadow = true;
+        stirrerGroup.add(stirPlate);
+
+        const stirFront = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.12, 0.06), cyanAccentMat);
+        stirFront.position.set(0, 0.09, 0.68);
+        stirrerGroup.add(stirFront);
+
+        const stirKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 16), darkMetalMat);
+        stirKnob.rotation.x = Math.PI / 2;
+        stirKnob.position.set(0.42, 0.09, 0.72);
+        stirrerGroup.add(stirKnob);
+
+        tagInteractive(stirBase, 'toggle-stir', null, 'Click to toggle Magnetic Stirrer');
+        tagInteractive(stirKnob, 'toggle-stir', null, 'Click to toggle Magnetic Stirrer');
+        scene.add(stirrerGroup);
+        threeCtx.objects['magnetic-stirrer'] = stirrerGroup;
+
+        // ---- 2. CONICAL FLASK (+ Liquid, Stir Bar, Precipitate, Bubbles, Ripple) ----
+        const flaskGroup = new THREE.Group();
+        // Lathe profile for Erlenmeyer Conical Flask
+        const flaskPts = [
+          new THREE.Vector2(0.0, 0.0),
+          new THREE.Vector2(0.46, 0.0),
+          new THREE.Vector2(0.48, 0.06),
+          new THREE.Vector2(0.16, 0.85),
+          new THREE.Vector2(0.15, 1.15),
+          new THREE.Vector2(0.19, 1.19)
+        ];
+        const flaskGlass = new THREE.Mesh(new THREE.LatheGeometry(flaskPts, 32), glassMat);
+        flaskGlass.renderOrder = 3;
+        flaskGlass.castShadow = true;
+        flaskGroup.add(flaskGlass);
+
+        const flaskRim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 10, 28), glassRimMat);
+        flaskRim.rotation.x = Math.PI / 2;
+        flaskRim.position.y = 1.18;
+        flaskRim.renderOrder = 4;
+        flaskGroup.add(flaskRim);
+
+        const flaskBaseRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.009, 8, 32), glassRimMat);
+        flaskBaseRing.rotation.x = Math.PI / 2;
+        flaskBaseRing.position.y = 0.015;
+        flaskBaseRing.renderOrder = 4;
+        flaskGroup.add(flaskBaseRing);
+
+        // Liquid mesh inside Conical Flask (frustum-like cone)
+        const liquidMat = new THREE.MeshStandardMaterial({
+          color: 0xcdf2fc,
+          transparent: true,
+          opacity: 0.48,
+          roughness: 0.15,
+          metalness: 0.05
+        });
+        const liquidGeo = new THREE.CylinderGeometry(0.24, 0.45, 0.56, 32);
+        liquidGeo.translate(0, 0.28, 0);
+        const liquidMesh = new THREE.Mesh(liquidGeo, liquidMat);
+        liquidMesh.position.y = 0.02;
+        liquidMesh.renderOrder = 1;
+        flaskGroup.add(liquidMesh);
+        threeCtx.liquidMesh = liquidMesh;
+
+        const meniscusMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(0.24, 32),
+          new THREE.MeshBasicMaterial({
+            color: 0xa5f3fc,
+            transparent: true,
+            opacity: 0.72,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        meniscusMesh.rotation.x = -Math.PI / 2;
+        meniscusMesh.renderOrder = 5;
+        flaskGroup.add(meniscusMesh);
+        threeCtx.flaskMeniscusMesh = meniscusMesh;
+
+        // Ripple ring on liquid surface
+        const rippleGeo = new THREE.RingGeometry(0.03, 0.06, 24);
+        const rippleMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+        const rippleMesh = new THREE.Mesh(rippleGeo, rippleMat);
+        rippleMesh.rotation.x = -Math.PI / 2;
+        rippleMesh.position.y = 0.35;
+        flaskGroup.add(rippleMesh);
+        threeCtx.rippleMesh = rippleMesh;
+
+        // Spinning PTFE Stir Bar
+        const stirBar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.035, 0.035, 0.24, 12),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 })
+        );
+        stirBar.rotation.z = Math.PI / 2;
+        stirBar.position.y = 0.055;
+        flaskGroup.add(stirBar);
+        threeCtx.stirBar = stirBar;
+
+        // Precipitate yellow particles
+        const precipGroup = new THREE.Group();
+        const pGeo = new THREE.DodecahedronGeometry(0.028, 0);
+        const pMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 });
+        for (let i = 0; i < 36; i++) {
+          const pm = new THREE.Mesh(pGeo, pMat);
+          const ang = Math.random() * Math.PI * 2;
+          const rad = Math.random() * 0.36;
+          pm.position.set(Math.cos(ang) * rad, 0.03 + Math.random() * 0.14, Math.sin(ang) * rad);
+          pm.userData = { baseAngle: ang, rad, speed: 0.6 + Math.random() * 0.9, baseY: pm.position.y };
+          pm.visible = false;
+          precipGroup.add(pm);
+          threeCtx.precipParticles.push(pm);
+        }
+        flaskGroup.add(precipGroup);
+
+        // Rising Gas Bubbles
+        const bGeo = new THREE.SphereGeometry(0.018, 8, 8);
+        const bMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 });
+        for (let i = 0; i < 28; i++) {
+          const bm = new THREE.Mesh(bGeo, bMat);
+          bm.position.set((Math.random() - 0.5) * 0.38, 0.06 + Math.random() * 0.45, (Math.random() - 0.5) * 0.38);
+          bm.userData = { speed: 0.35 + Math.random() * 0.5 };
+          bm.visible = false;
+          flaskGroup.add(bm);
+          threeCtx.bubbles.push(bm);
+        }
+
+        flaskGroup.position.set(0, 0.24, 0);
+        scene.add(flaskGroup);
+        threeCtx.objects['conical-flask'] = flaskGroup;
+
+        // ---- 3. BURETTE & RETORT STAND ----
+        const buretteGroup = new THREE.Group();
+        const standBase = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.8), darkMetalMat);
+        standBase.position.set(-0.55, 0.04, -0.45);
+        standBase.castShadow = true;
+        buretteGroup.add(standBase);
+
+        const standRod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.85, 16), chromeMat);
+        standRod.position.set(-0.55, 1.95, -0.45);
+        standRod.castShadow = true;
+        buretteGroup.add(standRod);
+
+        const clampArm = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.04), darkMetalMat);
+        clampArm.position.set(-0.27, 2.75, -0.22);
+        clampArm.rotation.y = -Math.PI / 4;
+        buretteGroup.add(clampArm);
+
+        const buretteTube = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 1.95, 24, 1, true), glassMat);
+        buretteTube.position.set(0, 2.85, 0);
+        buretteTube.renderOrder = 3;
+        buretteGroup.add(buretteTube);
+
+        // Graduations overlay cylinder
+        const gradMat = new THREE.MeshBasicMaterial({ map: makeBuretteGradTexture(), transparent: true, side: THREE.DoubleSide, depthWrite: false });
+        const gradTube = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.074, 1.85, 24, 1, true), gradMat);
+        gradTube.position.set(0, 2.85, 0);
+        gradTube.renderOrder = 4;
+        buretteGroup.add(gradTube);
+
+        // Burette liquid column
+        const burLiqGeo = new THREE.CylinderGeometry(0.056, 0.056, 1.80, 20);
+        burLiqGeo.translate(0, 0.90, 0);
+        const burLiqMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 });
+        const burLiqMesh = new THREE.Mesh(burLiqGeo, burLiqMat);
+        burLiqMesh.position.set(0, 1.92, 0);
+        buretteGroup.add(burLiqMesh);
+        threeCtx.buretteLiquidMesh = burLiqMesh;
+
+        // Burette Tip + Stopcock Valve
+        const burTip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.28, 16), glassMat);
+        burTip.rotation.x = Math.PI;
+        burTip.position.set(0, 1.75, 0);
+        buretteGroup.add(burTip);
+
+        const stopcockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 14), whiteBodyMat);
+        stopcockBody.rotation.z = Math.PI / 2;
+        stopcockBody.position.set(0, 1.88, 0);
+        buretteGroup.add(stopcockBody);
+
+        const stopcockHandle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.05), cyanAccentMat);
+        stopcockHandle.position.set(0.10, 1.88, 0);
+        tagInteractive(stopcockHandle, 'toggle-stopcock', null, 'Click to Open/Close Burette Stopcock');
+        tagInteractive(stopcockBody, 'toggle-stopcock', null, 'Click to Open/Close Burette Stopcock');
+        buretteGroup.add(stopcockHandle);
+        threeCtx.stopcockHandle = stopcockHandle;
+
+        scene.add(buretteGroup);
+        threeCtx.objects['burette'] = buretteGroup;
+
+        // Falling droplets pool
+        const dropGeo = new THREE.SphereGeometry(0.028, 10, 10);
+        const dropMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85 });
+        for (let i = 0; i < 6; i++) {
+          const dm = new THREE.Mesh(dropGeo, dropMat);
+          dm.visible = false;
+          scene.add(dm);
+          threeCtx.droplets.push({ mesh: dm, active: false, y: 1.62, vy: 0 });
+        }
+
+        // ---- 4. DIGITAL pH METER ----
+        const phGroup = new THREE.Group();
+        const phBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.42), whiteBodyMat);
+        phBody.position.set(1.32, 0.36, -0.15);
+        phBody.rotation.y = -0.35;
+        phBody.castShadow = true;
+        phGroup.add(phBody);
+
+        threeCtx.phCanvas = document.createElement('canvas');
+        threeCtx.phCanvas.width = 256;
+        threeCtx.phCanvas.height = 128;
+        threeCtx.phTexture = new THREE.CanvasTexture(threeCtx.phCanvas);
+        const phScreen = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.50, 0.28),
+          new THREE.MeshBasicMaterial({ map: threeCtx.phTexture })
+        );
+        phScreen.position.set(1.26, 0.50, 0.055);
+        phScreen.rotation.y = -0.35;
+        phGroup.add(phScreen);
+
+        // Probe cable + glass electrode dipping toward flask
+        const probeStick = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.85, 12), cyanAccentMat);
+        probeStick.position.set(0.14, 0.72, 0.02);
+        probeStick.rotation.z = -0.08;
+        phGroup.add(probeStick);
+
+        const probeArm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.025, 0.025), darkMetalMat);
+        probeArm.position.set(0.68, 1.12, -0.05);
+        phGroup.add(probeArm);
+
+        scene.add(phGroup);
+        threeCtx.objects['ph-meter'] = phGroup;
+
+        // ---- 5. DIGITAL THERMOMETER ----
+        const thermoGroup = new THREE.Group();
+        const thermoProbe = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.95, 10), chromeMat);
+        thermoProbe.position.set(-0.12, 0.78, 0.05);
+        thermoProbe.rotation.z = 0.14;
+        thermoGroup.add(thermoProbe);
+
+        const thermoHead = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.10), whiteBodyMat);
+        thermoHead.position.set(-0.22, 1.30, 0.05);
+        thermoGroup.add(thermoHead);
+
+        threeCtx.thermoCanvas = document.createElement('canvas');
+        threeCtx.thermoCanvas.width = 256;
+        threeCtx.thermoCanvas.height = 128;
+        threeCtx.thermoTexture = new THREE.CanvasTexture(threeCtx.thermoCanvas);
+        const thermoScreen = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.36, 0.18),
+          new THREE.MeshBasicMaterial({ map: threeCtx.thermoTexture })
+        );
+        thermoScreen.position.set(-0.22, 1.30, 0.105);
+        thermoGroup.add(thermoScreen);
+
+        scene.add(thermoGroup);
+        threeCtx.objects['thermometer'] = thermoGroup;
+
+        // ---- 6. BUNSEN BURNER ----
+        const burnerGroup = new THREE.Group();
+        const bBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 0.08, 24), darkMetalMat);
+        bBase.position.y = 0.04;
+        burnerGroup.add(bBase);
+        const bBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.45, 20), chromeMat);
+        bBarrel.position.y = 0.30;
+        burnerGroup.add(bBarrel);
+
+        // Animated Flame Cones
+        const outerFlame = new THREE.Mesh(
+          new THREE.ConeGeometry(0.09, 0.36, 16),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 })
+        );
+        outerFlame.position.y = 0.70;
+        outerFlame.visible = false;
+        burnerGroup.add(outerFlame);
+
+        const innerFlame = new THREE.Mesh(
+          new THREE.ConeGeometry(0.045, 0.20, 16),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.92 })
+        );
+        innerFlame.position.y = 0.62;
+        innerFlame.visible = false;
+        burnerGroup.add(innerFlame);
+        threeCtx.flameSprites = [outerFlame, innerFlame];
+
+        tagInteractive(bBase, 'toggle-heat', null, 'Click to Toggle Bunsen Burner Flame');
+        tagInteractive(bBarrel, 'toggle-heat', null, 'Click to Toggle Bunsen Burner Flame');
+        burnerGroup.position.set(-2.35, 0, 0.45);
+        scene.add(burnerGroup);
+        threeCtx.objects['bunsen-burner'] = burnerGroup;
+
+        // ---- 7. EXTRA GLASSWARE (Beaker, Test Tube Rack, Volumetric Flask, Graduated Cylinder) ----
+        const beakerGroup = new THREE.Group();
+        const beakerMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.30, 0.75, 28, 1, true), glassMat);
+        beakerMesh.position.y = 0.38;
+        beakerMesh.renderOrder = 3;
+        const beakerBase = new THREE.Mesh(new THREE.CircleGeometry(0.30, 28), glassMat);
+        beakerBase.rotation.x = -Math.PI / 2;
+        beakerBase.position.y = 0.01;
+        const beakerRim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.01, 8, 28), glassRimMat);
+        beakerRim.rotation.x = Math.PI / 2;
+        beakerRim.position.y = 0.75;
+        const beakerLiquidMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.275, 0.275, 0.68, 28),
+          new THREE.MeshStandardMaterial({
+            color: 0xd8f3fc,
+            transparent: true,
+            opacity: 0.48,
+            roughness: 0.15,
+            depthWrite: false
+          })
+        );
+        beakerLiquidMesh.position.y = 0.04;
+        beakerLiquidMesh.renderOrder = 1;
+        beakerLiquidMesh.visible = false;
+        beakerGroup.add(beakerMesh, beakerBase, beakerLiquidMesh, beakerRim);
+        threeCtx.beakerLiquidMesh = beakerLiquidMesh;
+        beakerGroup.position.set(-1.45, 0, 0.30);
+        scene.add(beakerGroup);
+        threeCtx.objects['beaker'] = beakerGroup;
+
+        const rackGroup = new THREE.Group();
+        const rackBottom = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 0.28), whiteBodyMat);
+        rackBottom.position.y = 0.025;
+        const rackTop = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 0.28), cyanAccentMat);
+        rackTop.position.y = 0.45;
+        rackGroup.add(rackBottom, rackTop);
+        const tubeColors = [0x38bdf8, 0xf472b6, 0xfacc15, 0x34d399];
+        for (let i = 0; i < 4; i++) {
+          const tx = -0.32 + i * 0.21;
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.62, 16), glassMat);
+          tube.position.set(tx, 0.36, 0);
+          const tLiq = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.042, 0.042, 0.28, 14),
+            new THREE.MeshStandardMaterial({ color: tubeColors[i], transparent: true, opacity: 0.72 })
+          );
+          tLiq.position.set(tx, 0.20, 0);
+          rackGroup.add(tube, tLiq);
+        }
+        rackGroup.position.set(1.65, 0, 0.85);
+        rackGroup.rotation.y = -0.3;
+        scene.add(rackGroup);
+        threeCtx.objects['test-tube-rack'] = rackGroup;
+
+        const volGroup = new THREE.Group();
+        const volPts = [
+          new THREE.Vector2(0, 0),
+          new THREE.Vector2(0.28, 0.02),
+          new THREE.Vector2(0.32, 0.22),
+          new THREE.Vector2(0.07, 0.55),
+          new THREE.Vector2(0.07, 0.95)
+        ];
+        const volMesh = new THREE.Mesh(new THREE.LatheGeometry(volPts, 24), glassMat);
+        volGroup.add(volMesh);
+        volGroup.position.set(-1.35, 0, -0.85);
+        scene.add(volGroup);
+        threeCtx.objects['volumetric-flask'] = volGroup;
+
+        const cylGroup = new THREE.Group();
+        const cylBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 18), cyanAccentMat);
+        cylBase.position.y = 0.02;
+        const cylBody = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.05, 20), glassMat);
+        cylBody.position.y = 0.54;
+        cylGroup.add(cylBase, cylBody);
+        cylGroup.position.set(-2.25, 0, -0.25);
+        scene.add(cylGroup);
+        threeCtx.objects['graduated-cylinder'] = cylGroup;
+
+        // ---- 8. LABELED REAGENT BOTTLES & MAGNESIUM STRIP ----
+        const reagentConfigs = [
+          { id: 'hcl', label: 'HCl', sub: '0.1-1M Acid', pos: [2.15, 0, -0.55], cap: 0xef4444, liq: 0xdff7ff },
+          { id: 'naoh', label: 'NaOH', sub: '0.1M Base', pos: [2.75, 0, -0.45], cap: 0x3b82f6, liq: 0xe0f2fe },
+          { id: 'phenolphthalein', label: 'PhPh', sub: 'Indicator', pos: [2.15, 0, 0.10], cap: 0xec4899, liq: 0xfce7f3 },
+          { id: 'pb-no3-2', label: 'Pb(NO₃)₂', sub: '0.1M Salt', pos: [2.75, 0, 0.20], cap: 0x06b6d4, liq: 0xe6f4fa },
+          { id: 'ki', label: 'KI', sub: '0.2M Iodide', pos: [2.45, 0, 0.78], cap: 0xeab308, liq: 0xfef9c3 }
+        ];
+
+        reagentConfigs.forEach(rc => {
+          const bGrp = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.52, 22), glassMat);
+          body.position.y = 0.26;
+          const liq = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16, 0.16, 0.34, 20),
+            new THREE.MeshStandardMaterial({ color: rc.liq, transparent: true, opacity: 0.72 })
+          );
+          liq.position.y = 0.18;
+          const cap = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08, 0.08, 0.11, 16),
+            new THREE.MeshStandardMaterial({ color: rc.cap, roughness: 0.35 })
+          );
+          cap.position.y = 0.58;
+          const lbl = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.184, 0.184, 0.24, 22, 1, true, -Math.PI * 0.45, Math.PI * 0.9),
+            new THREE.MeshBasicMaterial({ map: makeLabelTexture(rc.label, rc.sub, '#ffffff', '#06b6d4'), side: THREE.DoubleSide })
+          );
+          lbl.position.y = 0.27;
+          lbl.rotation.y = -Math.PI * 0.25;
+
+          bGrp.add(body, liq, cap, lbl);
+          bGrp.position.set(rc.pos[0], rc.pos[1], rc.pos[2]);
+
+          tagInteractive(body, 'add-reagent', rc.id, `Click to add ${rc.label} to Flask`);
+          tagInteractive(cap, 'add-reagent', rc.id, `Click to add ${rc.label} to Flask`);
+          tagInteractive(lbl, 'add-reagent', rc.id, `Click to add ${rc.label} to Flask`);
+          scene.add(bGrp);
+          threeCtx.objects[rc.id] = bGrp;
+        });
+
+        // Magnesium Strip Dish
+        const mgGrp = new THREE.Group();
+        const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.05, 20), glassMat);
+        dish.position.y = 0.025;
+        const mgRibbon = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.02, 0.06),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 })
+        );
+        mgRibbon.position.y = 0.06;
+        mgRibbon.rotation.y = 0.4;
+        mgGrp.add(dish, mgRibbon);
+        mgGrp.position.set(1.55, 0, 0.35);
+        tagInteractive(dish, 'add-reagent', 'mg-strip', 'Click to drop Magnesium Strip into Flask');
+        tagInteractive(mgRibbon, 'add-reagent', 'mg-strip', 'Click to drop Magnesium Strip into Flask');
+        scene.add(mgGrp);
+        threeCtx.objects['mg-strip'] = mgGrp;
+
+        const targetRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.42, 0.49, 40),
+          new THREE.MeshBasicMaterial({
+            color: 0x06b6d4,
+            transparent: true,
+            opacity: 0.72,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        targetRing.rotation.x = -Math.PI / 2;
+        targetRing.renderOrder = 8;
+        scene.add(targetRing);
+        threeCtx.activeTargetRing = targetRing;
+
+        const targetArrow = new THREE.ArrowHelper(
+          new THREE.Vector3(0, -1, 0),
+          new THREE.Vector3(0, 2.0, 0),
+          0.48,
+          0x22c55e,
+          0.18,
+          0.13
+        );
+        scene.add(targetArrow);
+        threeCtx.activeTargetArrow = targetArrow;
+
+        // Raycaster Setup
+        threeCtx.raycaster = new THREE.Raycaster();
+        threeCtx.mouse = new THREE.Vector2();
+
+        const domEl = renderer.domElement;
+        domEl.addEventListener('pointerdown', on3DPointerDown);
+        domEl.addEventListener('pointermove', on3DPointerMove);
+        domEl.addEventListener('pointerup', on3DPointerUp);
+        domEl.addEventListener('pointercancel', on3DPointerCancel);
+
+        threeCtx.scene = scene;
+        threeCtx.camera = camera;
+        threeCtx.renderer = renderer;
+        threeCtx.controls = controls;
+        threeCtx.initialized = true;
+
+        syncBenchVisibility();
+        update3DReadouts();
+      }
+
+      let drag3D = null;
+      const drag3DPlane = typeof THREE !== 'undefined' ? new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.4) : null;
+      const drag3DHit = typeof THREE !== 'undefined' ? new THREE.Vector3() : null;
+
+      function get3DVisibleTargets() {
+        return threeCtx.interactiveMeshes.filter(m => {
+          let obj = m;
+          while (obj) {
+            if (!obj.visible) return false;
+            obj = obj.parent;
+          }
+          return true;
+        });
+      }
+
+      function notifyRNReagentAdded(reagentId, targetContainerId) {
+        const payload = {
+          type: 'CHEMBLAB_REAGENT_ADDED',
+          chemicalId: reagentId,
+          targetContainerId: targetContainerId || labState.activeContainerId || 'conical-flask'
+        };
+        try {
+          if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+            window.ReactNativeWebView.postMessage(JSON.stringify(payload));
+          } else if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, '*');
+          }
+        } catch (_) {}
+      }
+
+      function on3DPointerDown(ev) {
+        if (!threeCtx.initialized || labState.mode !== '3d') return;
+        const rect = threeCtx.renderer.domElement.getBoundingClientRect();
+        threeCtx.mouse.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        threeCtx.mouse.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+        threeCtx.raycaster.setFromCamera(threeCtx.mouse, threeCtx.camera);
+        const hits = threeCtx.raycaster.intersectObjects(get3DVisibleTargets(), false);
+        if (hits.length === 0) return;
+
+        const { actionType, payload } = hits[0].object.userData;
+        if (actionType === 'add-reagent') {
+          const rootObj = threeCtx.objects[payload];
+          if (rootObj) {
+            if (threeCtx.controls) threeCtx.controls.enabled = false;
+            drag3D = {
+              id: payload,
+              mesh: rootObj,
+              origPos: rootObj.position.clone(),
+              startX: ev.clientX,
+              startY: ev.clientY,
+              pointerId: ev.pointerId
+            };
+            try { threeCtx.renderer.domElement.setPointerCapture(ev.pointerId); } catch (_) {}
+          }
+        } else {
+          drag3D = {
+            actionType,
+            payload,
+            startX: ev.clientX,
+            startY: ev.clientY,
+            pointerId: ev.pointerId
+          };
+        }
+      }
+
+      function on3DPointerMove(ev) {
+        if (!threeCtx.initialized || labState.mode !== '3d') return;
+        const rect = threeCtx.renderer.domElement.getBoundingClientRect();
+        threeCtx.mouse.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        threeCtx.mouse.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+        threeCtx.raycaster.setFromCamera(threeCtx.mouse, threeCtx.camera);
+
+        if (drag3D && drag3D.mesh && drag3DPlane && drag3DHit) {
+          if (threeCtx.raycaster.ray.intersectPlane(drag3DPlane, drag3DHit)) {
+            drag3D.mesh.position.set(
+              Math.max(-3.5, Math.min(3.5, drag3DHit.x)),
+              0.45,
+              Math.max(-1.8, Math.min(1.8, drag3DHit.z))
+            );
+            const distFlask = Math.hypot(drag3DHit.x - 0, drag3DHit.z - 0);
+            const distBeaker = Math.hypot(drag3DHit.x - (-1.45), drag3DHit.z - 0.30);
+            const nearTarget = distFlask < 0.85 || (labState.activeTools.has('beaker') && distBeaker < 0.85);
+            drag3D.mesh.rotation.z = nearTarget ? 0.55 : 0;
+          }
+          threeCtx.renderer.domElement.style.cursor = 'grabbing';
+          dom.tooltip.style.display = 'none';
+          return;
+        }
+
+        const hits = threeCtx.raycaster.intersectObjects(get3DVisibleTargets(), false);
+        if (hits.length > 0 && hits[0].object.userData.label) {
+          threeCtx.renderer.domElement.style.cursor = 'pointer';
+          dom.tooltip.textContent = hits[0].object.userData.label;
+          dom.tooltip.style.left = `${ev.clientX - rect.left}px`;
+          dom.tooltip.style.top = `${ev.clientY - rect.top}px`;
+          dom.tooltip.style.display = 'block';
+        } else {
+          threeCtx.renderer.domElement.style.cursor = 'grab';
+          dom.tooltip.style.display = 'none';
+        }
+      }
+
+      function on3DPointerUp(ev) {
+        if (!threeCtx.initialized || !drag3D) return;
+        const d = drag3D;
+        drag3D = null;
+        if (threeCtx.controls) threeCtx.controls.enabled = true;
+        try { threeCtx.renderer.domElement.releasePointerCapture(ev.pointerId); } catch (_) {}
+
+        const distPx = Math.hypot(ev.clientX - d.startX, ev.clientY - d.startY);
+        if (d.mesh) {
+          const dropX = d.mesh.position.x;
+          const dropZ = d.mesh.position.z;
+          d.mesh.position.copy(d.origPos);
+          d.mesh.rotation.z = 0;
+
+          const distFlask = Math.hypot(dropX - 0, dropZ - 0);
+          const distBeaker = Math.hypot(dropX - (-1.45), dropZ - 0.30);
+          let targetId = labState.activeContainerId === 'beaker' ? 'beaker' : 'conical-flask';
+          let droppedOnContainer = false;
+          if (distFlask < 0.95) {
+            targetId = 'conical-flask';
+            droppedOnContainer = true;
+          } else if (labState.activeTools.has('beaker') && distBeaker < 0.95) {
+            targetId = 'beaker';
+            droppedOnContainer = true;
+          }
+
+          if (droppedOnContainer || distPx < 14) {
+            if (targetId === 'beaker') {
+              labState.activeContainerId = 'beaker';
+              addReagentToContainer(d.id, 'beaker');
+            } else {
+              addReagent(d.id);
+            }
+            notifyRNReagentAdded(d.id, targetId);
+          }
+          return;
+        }
+
+        if (distPx < 14) {
+          const { actionType, payload } = d;
+          if (actionType === 'toggle-stopcock') {
+            labState.stopcockOpen = !labState.stopcockOpen;
+            showToast(labState.stopcockOpen ? 'Burette Stopcock Opened' : 'Burette Stopcock Closed');
+            updateAllUI();
+          } else if (actionType === 'toggle-stir') {
+            labState.stirring = !labState.stirring;
+            showToast(labState.stirring ? 'Magnetic Stirrer ON' : 'Magnetic Stirrer OFF');
+            updateAllUI();
+          } else if (actionType === 'toggle-heat') {
+            labState.heating = !labState.heating;
+            showToast(labState.heating ? 'Bunsen Burner Ignited' : 'Bunsen Burner Extinguished');
+            updateAllUI();
+          }
+        }
+      }
+
+      function on3DPointerCancel(ev) {
+        if (!drag3D) return;
+        if (drag3D.mesh) {
+          drag3D.mesh.position.copy(drag3D.origPos);
+          drag3D.mesh.rotation.z = 0;
+        }
+        drag3D = null;
+        if (threeCtx.controls) threeCtx.controls.enabled = true;
+        try { threeCtx.renderer.domElement.releasePointerCapture(ev.pointerId); } catch (_) {}
+      }
+
+      function addReagentToContainer(reagentId, containerId) {
+        if (containerId !== 'beaker') {
+          return addReagent(reagentId);
+        }
+        const volumeByReagent = {
+          hcl: 25,
+          naoh: 10,
+          phenolphthalein: 0.5,
+          'pb-no3-2': 20,
+          ki: 10
+        };
+        const vol = volumeByReagent[reagentId] ?? 0;
+        const nextVol = (labState.containerVolumesMl.beaker || 0) + vol;
+        if (nextVol > 250) {
+          showToast('Beaker capacity exceeded (250 mL).');
+          return false;
+        }
+        if (!labState.activeTools.has('beaker')) {
+          labState.activeTools.add('beaker');
+        }
+        labState.containerVolumesMl.beaker = nextVol;
+        labState.reagentsUsed.add(reagentId);
+        syncBenchVisibility();
+        updateAllUI();
+        showToast(`Added ${reagentId} to Beaker (${nextVol.toFixed(1)} mL)`);
+        return true;
+      }
+
+      function setCameraPreset(preset) {
+        document.querySelectorAll('#camera-presets-bar .pill-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cam === preset);
+        });
+        if (!threeCtx.initialized) return;
+        if (preset === 'overview') {
+          threeCtx.camTargetPos = new THREE.Vector3(0.3, 3.0, 6.2);
+          threeCtx.camTargetLook = new THREE.Vector3(0.1, 1.15, 0);
+        } else if (preset === 'burette') {
+          threeCtx.camTargetPos = new THREE.Vector3(0.1, 2.75, 2.5);
+          threeCtx.camTargetLook = new THREE.Vector3(0, 2.45, 0);
+        } else if (preset === 'flask') {
+          threeCtx.camTargetPos = new THREE.Vector3(0.15, 1.15, 2.35);
+          threeCtx.camTargetLook = new THREE.Vector3(0, 0.58, 0);
+        }
+      }
+
+      function syncBenchVisibility() {
+        if (!threeCtx.initialized) return;
+        Object.entries(threeCtx.objects).forEach(([id, obj]) => {
+          obj.visible = labState.activeTools.has(id);
+        });
+        // Adjust flask Y cleanly depending on whether magnetic stirrer is active
+        if (threeCtx.objects['conical-flask']) {
+          threeCtx.objects['conical-flask'].position.y = labState.activeTools.has('magnetic-stirrer') ? 0.24 : 0.0;
+        }
+        // Position Bunsen burner cleanly away from beaker without colliding
+        if (threeCtx.objects['bunsen-burner']) {
+          threeCtx.objects['bunsen-burner'].position.set(-2.35, 0, 0.45);
+        }
+      }
+
+      function triggerPourRipple() {
+        threeCtx.rippleTimer = 1.0;
+        ctx2dState.ripples.push({ r: 4, alpha: 0.9 });
+      }
+
+      function triggerDropletVisual() {
+        // Spawn 3D droplet
+        const slot = threeCtx.droplets.find(d => !d.active);
+        if (slot) {
+          slot.active = true;
+          slot.y = 1.62;
+          slot.vy = -1.2;
+          slot.mesh.position.set(0, slot.y, 0);
+          slot.mesh.visible = true;
+        }
+        // Spawn 2D droplet
+        ctx2dState.droplets.push({ y: 0, vy: 2.2 });
+      }
+
+      function update3DScene(dt, elapsed) {
+        if (!threeCtx.initialized || labState.mode !== '3d') return;
+
+        // Smooth camera preset tween
+        if (threeCtx.camTargetPos && threeCtx.controls) {
+          threeCtx.camera.position.lerp(threeCtx.camTargetPos, Math.min(1, dt * 6));
+          threeCtx.controls.target.lerp(threeCtx.camTargetLook, Math.min(1, dt * 6));
+          if (threeCtx.camera.position.distanceTo(threeCtx.camTargetPos) < 0.03) {
+            threeCtx.camTargetPos = null;
+          }
+        }
+        if (threeCtx.controls) threeCtx.controls.update();
+
+        const targetPositions = {
+          beaker: { ring: [-1.45, 0.045, 0.30], arrow: [-1.45, 1.65, 0.30] },
+          'conical-flask': { ring: [0, 0.29, 0], arrow: [0, 1.95, 0] },
+          burette: { ring: [-0.55, 0.05, -0.45], arrow: [0, 4.15, 0] }
+        };
+        const activeTarget = targetPositions[labState.activeContainerId] || targetPositions['conical-flask'];
+        if (threeCtx.activeTargetRing && threeCtx.activeTargetArrow) {
+          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.2);
+          threeCtx.activeTargetRing.position.set(...activeTarget.ring);
+          threeCtx.activeTargetRing.material.opacity = 0.35 + pulse * 0.5;
+          threeCtx.activeTargetRing.scale.setScalar(0.92 + pulse * 0.1);
+          threeCtx.activeTargetArrow.position.set(
+            activeTarget.arrow[0],
+            activeTarget.arrow[1] + Math.sin(elapsed * 4.0) * 0.08,
+            activeTarget.arrow[2]
+          );
+          threeCtx.activeTargetArrow.visible = true;
+        }
+
+        // Update liquid level & color in Conical Flask
+        if (threeCtx.liquidMesh) {
+          const fillRatio = Math.min(1, Math.max(0, labState.flaskVolume / 250));
+          threeCtx.liquidMesh.visible = labState.flaskVolume > 0.2;
+          if (Math.abs(fillRatio - threeCtx.lastFlaskFillRatio) > 0.004) {
+            const maxHeight = 0.56;
+            const bottomRadius = 0.45;
+            const maxFillRadius = 0.24;
+            const targetFrustumVolume =
+              fillRatio *
+              maxHeight *
+              (bottomRadius ** 2 + bottomRadius * maxFillRadius + maxFillRadius ** 2);
+            let low = 0;
+            let high = maxHeight;
+            for (let i = 0; i < 14; i++) {
+              const mid = (low + high) / 2;
+              const midRadius = bottomRadius + (maxFillRadius - bottomRadius) * (mid / maxHeight);
+              const volumeAtMid =
+                mid * (bottomRadius ** 2 + bottomRadius * midRadius + midRadius ** 2);
+              if (volumeAtMid < targetFrustumVolume) low = mid;
+              else high = mid;
+            }
+            const fillHeight = fillRatio > 0 ? (low + high) / 2 : 0;
+            const geometryHeight = Math.max(0.005, fillHeight);
+            const topRadius = bottomRadius + (maxFillRadius - bottomRadius) * (fillHeight / maxHeight);
+            const previousGeometry = threeCtx.liquidMesh.geometry;
+            threeCtx.liquidMesh.geometry = new THREE.CylinderGeometry(
+              topRadius,
+              bottomRadius,
+              geometryHeight,
+              32
+            );
+            previousGeometry.dispose();
+            threeCtx.liquidMesh.position.y = 0.02 + geometryHeight / 2;
+            threeCtx.lastFlaskFillHeight = fillHeight;
+            threeCtx.lastFlaskFillRatio = fillRatio;
+          }
+          threeCtx.liquidMesh.material.color.setHex(labState.liquidHex);
+          threeCtx.liquidMesh.material.opacity = labState.liquidOpacity;
+          if (threeCtx.flaskMeniscusMesh) {
+            const fillHeight = threeCtx.lastFlaskFillHeight || 0;
+            const topRadius = 0.45 + (0.24 - 0.45) * (fillHeight / 0.56);
+            threeCtx.flaskMeniscusMesh.position.y = 0.022 + fillHeight;
+            threeCtx.flaskMeniscusMesh.scale.setScalar(topRadius / 0.24);
+            threeCtx.flaskMeniscusMesh.material.color.setHex(labState.liquidHex);
+            threeCtx.flaskMeniscusMesh.material.opacity = Math.min(0.85, labState.liquidOpacity + 0.18);
+            threeCtx.flaskMeniscusMesh.visible = labState.flaskVolume > 0.2;
+          }
+        }
+        if (threeCtx.beakerLiquidMesh) {
+          const beakerRatio = Math.min(1, Math.max(0, labState.containerVolumesMl.beaker / 250));
+          threeCtx.beakerLiquidMesh.visible = beakerRatio > 0.002;
+          threeCtx.beakerLiquidMesh.scale.y = beakerRatio;
+          threeCtx.beakerLiquidMesh.position.y = 0.02 + 0.34 * beakerRatio;
+          threeCtx.beakerLiquidMesh.material.color.setHex(labState.beakerHex);
+          threeCtx.beakerLiquidMesh.material.opacity = labState.beakerOpacity;
+        }
+
+        // Update Burette liquid level & Stopcock rotation
+        if (threeCtx.buretteLiquidMesh) {
+          const burRatio = Math.max(0, labState.buretteVolume / 50);
+          threeCtx.buretteLiquidMesh.scale.set(1, burRatio, 1);
+        }
+        if (threeCtx.stopcockHandle) {
+          const targetRot = labState.stopcockOpen ? Math.PI / 2 : 0;
+          threeCtx.stopcockHandle.rotation.x += (targetRot - threeCtx.stopcockHandle.rotation.x) * 0.25;
+        }
+
+        // Spin Stir Bar
+        if (threeCtx.stirBar) {
+          threeCtx.stirBar.visible = labState.activeTools.has('magnetic-stirrer') || labState.stirring;
+          if (labState.stirring) {
+            threeCtx.stirBar.rotation.y += dt * 16;
+          }
+        }
+
+        // Ripple on liquid surface
+        if (threeCtx.rippleMesh) {
+          if (threeCtx.rippleTimer > 0) {
+            threeCtx.rippleTimer = Math.max(0, threeCtx.rippleTimer - dt * 1.8);
+            const s = 1 + (1 - threeCtx.rippleTimer) * 3.5;
+            const liqTop = 0.02 + (threeCtx.lastFlaskFillHeight || 0);
+            threeCtx.rippleMesh.position.y = liqTop;
+            threeCtx.rippleMesh.scale.set(s, s, 1);
+            threeCtx.rippleMesh.material.opacity = threeCtx.rippleTimer * 0.65;
+          } else {
+            threeCtx.rippleMesh.material.opacity = 0;
+          }
+        }
+
+        // Falling droplets animation
+        const flaskSurfaceWorldY = (labState.activeTools.has('magnetic-stirrer') ? 0.24 : 0) + 0.02 + (threeCtx.lastFlaskFillHeight || 0);
+        threeCtx.droplets.forEach(d => {
+          if (!d.active) return;
+          d.vy -= 9.5 * dt;
+          d.y += d.vy * dt;
+          d.mesh.position.y = d.y;
+          if (d.y <= flaskSurfaceWorldY) {
+            d.active = false;
+            d.mesh.visible = false;
+            threeCtx.rippleTimer = 0.8;
+          }
+        });
+
+        // Precipitate settling particles
+        const showPrecipCount = Math.floor(labState.precipitateLevel * threeCtx.precipParticles.length);
+        threeCtx.precipParticles.forEach((p, idx) => {
+          p.visible = idx < showPrecipCount && labState.flaskVolume > 0;
+          if (p.visible) {
+            if (p.material && p.material.color) {
+              p.material.color.setHex(labState.precipitateHex || 0xfacc15);
+            }
+            if (labState.stirring) {
+              p.userData.baseAngle += dt * p.userData.speed * 2.5;
+              p.position.x = Math.cos(p.userData.baseAngle) * p.userData.rad;
+              p.position.z = Math.sin(p.userData.baseAngle) * p.userData.rad;
+              p.position.y = 0.05 + Math.abs(Math.sin(elapsed * 2 + idx)) * 0.16;
+            } else {
+              p.position.y += (0.035 - p.position.y) * Math.min(1, dt * 1.6);
+            }
+          }
+        });
+
+        // Rising Gas Bubbles (Mg+HCl or Boiling)
+        const totalGas = Math.min(1, labState.gasRate + (labState.temperature >= 92 ? (labState.temperature - 90) / 12 : 0));
+        const activeBubbles = Math.floor(totalGas * threeCtx.bubbles.length);
+        const maxLiqH = Math.max(0.12, Math.min(1, labState.flaskVolume / 250) * 0.52);
+        threeCtx.bubbles.forEach((b, idx) => {
+          b.visible = idx < activeBubbles && labState.flaskVolume > 1;
+          if (b.visible) {
+            b.position.y += dt * b.userData.speed * (0.8 + totalGas);
+            if (b.position.y > maxLiqH) {
+              b.position.y = 0.04;
+              b.position.x = (Math.random() - 0.5) * 0.34;
+              b.position.z = (Math.random() - 0.5) * 0.34;
+            }
+          }
+        });
+
+        // Bunsen Burner animated flame
+        if (threeCtx.flameSprites.length === 2) {
+          const [outer, inner] = threeCtx.flameSprites;
+          outer.visible = labState.heating && labState.activeTools.has('bunsen-burner');
+          inner.visible = outer.visible;
+          if (outer.visible) {
+            const flicker = 0.9 + Math.sin(elapsed * 24) * 0.1 + Math.cos(elapsed * 37) * 0.08;
+            outer.scale.set(1, flicker, 1);
+            inner.scale.set(1, 0.95 + Math.sin(elapsed * 31) * 0.12, 1);
+          }
+        }
+
+        threeCtx.renderer.render(threeCtx.scene, threeCtx.camera);
+      }
+
+      /* ==========================================================================
+       * 9. MODE 2: 2D INTERACTIVE WORKBENCH (HTML5 CANVAS DRAG-AND-DROP)
+       * ========================================================================== */
+      const ctx2dState = {
+        ctx: dom.canvas2d.getContext('2d'),
+        width: 800,
+        height: 600,
+        dpr: 1,
+        dragging: null, // { id, x, y, offsetX, offsetY }
+        hoverId: null,
+        pourAnim: null, // { id, timer }
+        droplets: [],
+        bubbles: Array.from({ length: 26 }, () => ({
+          x: (Math.random() - 0.5) * 60,
+          y: Math.random() * 60,
+          r: 2 + Math.random() * 3,
+          speed: 35 + Math.random() * 45
+        })),
+        ripples: [],
+        precipDots: Array.from({ length: 34 }, () => ({
+          rx: (Math.random() - 0.5) * 0.78,
+          ry: Math.random() * 0.85,
+          r: 2.2 + Math.random() * 2.2
+        })),
+        hitBoxes: [], // populated every frame for pointer hit-testing
+        flaskZone: { x: 0, y: 0, w: 120, h: 140 }
+      };
+
+      function get2DLayout() {
+        const w = ctx2dState.width;
+        const h = ctx2dState.height;
+        const benchY = Math.round(h * 0.72);
+        const cx = Math.round(w * 0.48);
+
+        return {
+          w, h, benchY, cx,
+          flask: { x: cx, y: benchY - (labState.activeTools.has('magnetic-stirrer') ? 26 : 0) },
+          stirrer: { x: cx, y: benchY },
+          burette: { x: cx, y: benchY - 225 },
+          phMeter: { x: cx + 150, y: benchY },
+          thermometer: { x: cx - 95, y: benchY - 75 },
+          burner: { x: cx - 185, y: benchY },
+          beaker: { x: cx - 185, y: benchY - (labState.activeTools.has('bunsen-burner') ? 55 : 0) },
+          gradCyl: { x: cx - 285, y: benchY },
+          volFlask: { x: cx - 355, y: benchY },
+          rack: { x: cx + 245, y: benchY },
+          reagents: {
+            'hcl': { x: cx + 225, y: benchY - 82, label: 'HCl', cap: '#ef4444', liq: '#dff7ff' },
+            'naoh': { x: cx + 285, y: benchY - 82, label: 'NaOH', cap: '#3b82f6', liq: '#e0f2fe' },
+            'phenolphthalein': { x: cx + 345, y: benchY - 82, label: 'PhPh', cap: '#ec4899', liq: '#fce7f3' },
+            'pb-no3-2': { x: cx + 225, y: benchY, label: 'Pb(NO₃)₂', cap: '#06b6d4', liq: '#e6f4fa' },
+            'ki': { x: cx + 285, y: benchY, label: 'KI', cap: '#eab308', liq: '#fef9c3' },
+            'mg-strip': { x: cx + 345, y: benchY, label: 'Mg', cap: '#64748b', liq: '#cbd5e1' }
+          }
+        };
+      }
+
+      function draw2DScene(elapsed) {
+        if (labState.mode !== '2d') return;
+        const { ctx, width: w, height: h } = ctx2dState;
+        const L = get2DLayout();
+        ctx2dState.hitBoxes = [];
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Background Laboratory Wall + Subtle Slate Grid (2D Dark Charcoal Theme)
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, L.benchY);
+        wallGrad.addColorStop(0, '#0b1220');
+        wallGrad.addColorStop(1, '#111827');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, w, L.benchY);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 40) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, L.benchY); ctx.stroke();
+        }
+        for (let gy = 0; gy < L.benchY; gy += 40) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        // Dark Charcoal Epoxy Benchtop
+        const benchGrad = ctx.createLinearGradient(0, L.benchY, 0, h);
+        benchGrad.addColorStop(0, '#1e293b');
+        benchGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = benchGrad;
+        ctx.fillRect(0, L.benchY, w, h - L.benchY);
+        ctx.fillStyle = '#0891b2';
+        ctx.fillRect(0, L.benchY, w, 3);
+
+        // Subtle Drag-and-Drop Instruction Hint on Bench
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+        ctx.font = '600 11.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('2D Interactive Workbench — Drag & drop reagents onto the Conical Flask, or click controls', L.cx, L.benchY + 26);
+
+        // Reagent Shelf on Right
+        if (['hcl', 'naoh', 'phenolphthalein', 'pb-no3-2', 'ki', 'mg-strip'].some(id => labState.activeTools.has(id))) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.strokeStyle = 'rgba(6, 182, 212, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(L.cx + 190, L.benchY - 82, 190, 8, 4);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // ---- EXTRA GLASSWARE ----
+        if (labState.activeTools.has('volumetric-flask')) {
+          ctx.save();
+          ctx.translate(L.volFlask.x, L.volFlask.y);
+          ctx.strokeStyle = '#64748b';
+          ctx.fillStyle = 'rgba(224, 247, 250, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, -28, 28, 0.25 * Math.PI, 0.75 * Math.PI, true);
+          ctx.lineTo(-7, -90);
+          ctx.lineTo(7, -90);
+          ctx.lineTo(7, -52);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#06b6d4';
+          ctx.beginPath(); ctx.moveTo(-8, -72); ctx.lineTo(8, -72); ctx.stroke();
+          ctx.restore();
+        }
+
+        if (labState.activeTools.has('graduated-cylinder')) {
+          ctx.save();
+          ctx.translate(L.gradCyl.x, L.gradCyl.y);
+          ctx.fillStyle = '#06b6d4';
+          ctx.fillRect(-18, -6, 36, 6);
+          ctx.fillStyle = 'rgba(224, 247, 250, 0.5)';
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.8;
+          ctx.fillRect(-10, -116, 20, 110);
+          ctx.strokeRect(-10, -116, 20, 110);
+          for (let t = 15; t < 105; t += 10) {
+            ctx.beginPath();
+            ctx.moveTo(-10, -t);
+            ctx.lineTo(t % 20 === 15 ? 2 : -3, -t);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (labState.activeTools.has('beaker')) {
+          ctx.save();
+          ctx.translate(L.beaker.x, L.beaker.y);
+
+          // Clip path for beaker interior
+          ctx.beginPath();
+          ctx.moveTo(-34, -84);
+          ctx.lineTo(-30, 0);
+          ctx.lineTo(30, 0);
+          ctx.lineTo(34, -84);
+          ctx.closePath();
+
+          ctx.save();
+          ctx.clip();
+
+          const beakerVol = labState.containerVolumesMl.beaker || 0;
+          const beakerFillH = beakerVol > 0.1 ? Math.max(5, Math.min(76, (beakerVol / 250) * 76)) : 0;
+          if (beakerFillH > 0) {
+            ctx.fillStyle = labState.beakerColor || 'rgba(205, 242, 252, 0.48)';
+            ctx.fillRect(-36, -beakerFillH, 72, beakerFillH + 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-33, -beakerFillH);
+            ctx.quadraticCurveTo(0, -beakerFillH + 3, 33, -beakerFillH);
+            ctx.stroke();
+
+            if (labState.beakerPrecipitateLevel > 0.02) {
+              const pCount = Math.floor(labState.beakerPrecipitateLevel * 18);
+              ctx.fillStyle = `#${(labState.beakerPrecipitateHex || 0xfacc15).toString(16).padStart(6, '0')}`;
+              for (let i = 0; i < pCount; i++) {
+                const pd = ctx2dState.precipDots[i % ctx2dState.precipDots.length];
+                ctx.beginPath();
+                ctx.arc(pd.rx * 26, -4 - pd.ry * 10, pd.r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          ctx.restore(); // end clip
+
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-34, -84);
+          ctx.lineTo(-30, 0);
+          ctx.lineTo(30, 0);
+          ctx.lineTo(34, -84);
+          ctx.closePath();
+          ctx.stroke();
+          for (let t = 16; t <= 72; t += 14) {
+            ctx.beginPath(); ctx.moveTo(-26, -t); ctx.lineTo(-14, -t); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (labState.activeTools.has('test-tube-rack')) {
+          ctx.save();
+          ctx.translate(L.rack.x, L.rack.y);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(-46, -8, 92, 8);
+          ctx.fillStyle = '#06b6d4';
+          ctx.fillRect(-46, -54, 92, 6);
+          const tCols = ['#38bdf8', '#f472b6', '#facc15', '#34d399'];
+          for (let i = 0; i < 4; i++) {
+            const tx = -30 + i * 20;
+            ctx.fillStyle = tCols[i];
+            ctx.fillRect(tx - 5, -36, 10, 26);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(tx - 6, -74, 12, 64);
+          }
+          ctx.restore();
+        }
+
+        // ---- BUNSEN BURNER ----
+        if (labState.activeTools.has('bunsen-burner')) {
+          const bx = L.burner.x, by = L.burner.y;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.moveTo(-24, 0); ctx.lineTo(24, 0); ctx.lineTo(14, -10); ctx.lineTo(-14, -10); ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(-6, -46, 12, 36);
+          if (labState.heating) {
+            const flick = Math.sin(elapsed * 22) * 3;
+            const flameGrad = ctx.createRadialGradient(0, -64, 2, 0, -66, 22);
+            flameGrad.addColorStop(0, '#fef08a');
+            flameGrad.addColorStop(0.5, '#38bdf8');
+            flameGrad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+            ctx.fillStyle = flameGrad;
+            ctx.beginPath();
+            ctx.moveTo(-11, -46);
+            ctx.quadraticCurveTo(-12, -72, 0, -90 + flick);
+            ctx.quadraticCurveTo(12, -72, 11, -46);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+          ctx2dState.hitBoxes.push({ x: bx - 26, y: by - 65, w: 52, h: 65, type: 'toggle-heat', label: 'Click to toggle Flame' });
+        }
+
+        // ---- MAGNETIC STIRRER ----
+        if (labState.activeTools.has('magnetic-stirrer')) {
+          const sx = L.stirrer.x, sy = L.stirrer.y;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#06b6d4';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-64, -26, 128, 26, 6);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = labState.stirring ? '#10b981' : '#94a3b8';
+          ctx.beginPath(); ctx.arc(42, -13, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 9px monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText('STIRRER', -52, -10);
+          ctx.restore();
+          ctx2dState.hitBoxes.push({ x: sx - 64, y: sy - 26, w: 128, h: 26, type: 'toggle-stir', label: 'Click to toggle Stirrer' });
+        }
+
+        // ---- CONICAL FLASK (TARGET VESSEL) ----
+        if (labState.activeTools.has('conical-flask')) {
+          const fx = L.flask.x, fy = L.flask.y;
+          ctx2dState.flaskZone = { x: fx - 64, y: fy - 145, w: 128, h: 145 };
+
+          // Drop target highlight when dragging a reagent
+          if (ctx2dState.dragging) {
+            const dx = ctx2dState.dragging.x - fx;
+            const dy = ctx2dState.dragging.y - (fy - 70);
+            const isOver = Math.hypot(dx, dy) < 105;
+            ctx.save();
+            ctx.strokeStyle = isOver ? '#06b6d4' : 'rgba(6, 182, 212, 0.35)';
+            ctx.lineWidth = isOver ? 3 : 1.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.arc(fx, fy - 62, 74, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.translate(fx, fy);
+
+          // Clip path for flask interior
+          ctx.beginPath();
+          ctx.moveTo(-16, -128);
+          ctx.lineTo(-16, -96);
+          ctx.lineTo(-56, -12);
+          ctx.quadraticCurveTo(-58, 0, -44, 0);
+          ctx.lineTo(44, 0);
+          ctx.quadraticCurveTo(58, 0, 56, -12);
+          ctx.lineTo(16, -96);
+          ctx.lineTo(16, -128);
+          ctx.closePath();
+
+          ctx.save();
+          ctx.clip();
+
+          // Liquid Fill inside Flask (250 mL full scale, bottom-up)
+          const fillH = labState.flaskVolume > 0.1
+            ? Math.max(6, Math.min(84, (labState.flaskVolume / 250) * 84))
+            : 0;
+          if (fillH > 0) {
+            ctx.fillStyle = labState.indicatorColor;
+            ctx.fillRect(-60, -fillH, 120, fillH + 4);
+
+            // Meniscus highlight
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-55, -fillH);
+            ctx.quadraticCurveTo(0, -fillH + 4, 55, -fillH);
+            ctx.stroke();
+          }
+
+          // Precipitate Particles
+          if (labState.precipitateLevel > 0.02 && labState.flaskVolume > 0.2) {
+            const count = Math.floor(labState.precipitateLevel * ctx2dState.precipDots.length);
+            ctx.fillStyle = `#${(labState.precipitateHex || 0xfacc15).toString(16).padStart(6, '0')}`;
+            for (let i = 0; i < count; i++) {
+              const pd = ctx2dState.precipDots[i];
+              const px = pd.rx * 48 + (labState.stirring ? Math.sin(elapsed * 8 + i) * 14 : 0);
+              const py = labState.stirring ? (-6 - pd.ry * Math.max(12, fillH - 12)) : (-4 - pd.ry * 12);
+              ctx.beginPath();
+              ctx.arc(px, py, pd.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Rising Gas Bubbles
+          const gasTotal = Math.min(1, labState.gasRate + (labState.temperature >= 92 ? (labState.temperature - 90) / 12 : 0));
+          if (gasTotal > 0.02 && labState.flaskVolume > 1) {
+            const bCount = Math.floor(gasTotal * ctx2dState.bubbles.length);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+            for (let i = 0; i < bCount; i++) {
+              const b = ctx2dState.bubbles[i];
+              ctx.beginPath();
+              ctx.arc(b.x * 0.65, -((b.y % Math.max(10, fillH - 4)) + 4), b.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Spinning Stir Bar
+          if (labState.activeTools.has('magnetic-stirrer')) {
+            const sbW = labState.stirring ? (8 + Math.abs(Math.cos(elapsed * 16)) * 18) : 22;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(-sbW / 2, -7, sbW, 5, 2.5);
+            ctx.fill(); ctx.stroke();
+          }
+
+          // Surface Ripples
+          ctx2dState.ripples.forEach(rp => {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${rp.alpha})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(0, -fillH, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+
+          ctx.restore(); // end clip
+
+          // Flask Glass Outline & Graduation Ticks
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(0, -128, 17, 4, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.5)';
+          ctx.lineWidth = 1.2;
+          for (let g = 18; g <= 66; g += 16) {
+            ctx.beginPath(); ctx.moveTo(-22, -g); ctx.lineTo(-10, -g); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // ---- BURETTE & RETORT STAND ----
+        if (labState.activeTools.has('burette')) {
+          const bx = L.burette.x, by = L.burette.y;
+          ctx.save();
+          ctx.translate(bx, by);
+
+          // Stand rod & clamp
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-72, L.benchY - by);
+          ctx.lineTo(-72, -135);
+          ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(-105, L.benchY - by - 8, 66, 8);
+          ctx.fillRect(-74, -40, 64, 6);
+
+          // Burette liquid
+          const burPct = Math.max(0.02, labState.buretteVolume / 50);
+          const burH = 148 * burPct;
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
+          ctx.fillRect(-7, 25 - burH, 14, burH);
+
+          // Meniscus curve
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-7, 25 - burH);
+          ctx.quadraticCurveTo(0, 25 - burH + 3, 7, 25 - burH);
+          ctx.stroke();
+
+          // Burette glass tube + ticks
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-8, -125, 16, 150);
+          for (let t = 0; t <= 140; t += 14) {
+            ctx.beginPath();
+            ctx.moveTo(-8, -120 + t);
+            ctx.lineTo(t % 28 === 0 ? 3 : -2, -120 + t);
+            ctx.stroke();
+          }
+
+          // Tip & Stopcock
+          ctx.beginPath();
+          ctx.moveTo(-6, 25); ctx.lineTo(-2, 58); ctx.lineTo(2, 58); ctx.lineTo(6, 25);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-10, 34, 20, 9);
+          ctx.strokeRect(-10, 34, 20, 9);
+
+          ctx.fillStyle = labState.stopcockOpen ? '#10b981' : '#06b6d4';
+          ctx.save();
+          ctx.translate(12, 38);
+          ctx.rotate(labState.stopcockOpen ? Math.PI / 2 : 0);
+          ctx.fillRect(-3, -11, 6, 22);
+          ctx.restore();
+
+          ctx.restore();
+          ctx2dState.hitBoxes.push({ x: bx - 16, y: by + 24, w: 42, h: 28, type: 'toggle-stopcock', label: 'Click to Open/Close Stopcock' });
+
+          // Falling 2D droplets
+          ctx2dState.droplets.forEach(d => {
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(bx, by + 62 + d.y, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // ---- DIGITAL pH METER ----
+        if (labState.activeTools.has('ph-meter')) {
+          const px = L.phMeter.x, py = L.phMeter.y;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#06b6d4';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-36, -64, 72, 64, 8);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-28, -54, 56, 30);
+          ctx.fillStyle = '#22d3ee';
+          ctx.font = 'bold 12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`pH ${labState.ph.toFixed(2)}`, 0, -35);
+          ctx.fillStyle = '#475569';
+          ctx.font = '700 9px sans-serif';
+          ctx.fillText('pH METER', 0, -10);
+
+          // Probe wire to Flask
+          ctx.strokeStyle = '#0891b2';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-36, -42);
+          ctx.quadraticCurveTo(L.flask.x - px + 35, -140, L.flask.x - px + 10, L.flask.y - py - 55);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ---- DIGITAL THERMOMETER ----
+        if (labState.activeTools.has('thermometer')) {
+          const tx = L.thermometer.x, ty = L.thermometer.y;
+          ctx.save();
+          ctx.translate(tx, ty);
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, -38);
+          ctx.lineTo(L.flask.x - tx - 10, L.flask.y - ty - 34);
+          ctx.stroke();
+
+          ctx.fillStyle = '#082f49';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-30, -64, 60, 28, 6);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = labState.temperature > 45 ? '#fb923c' : '#ffffff';
+          ctx.font = 'bold 11.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${labState.temperature.toFixed(1)}°C`, 0, -46);
+          ctx.restore();
+        }
+
+        // ---- REAGENT BOTTLES & MAGNESIUM STRIP (DRAGGABLE!) ----
+        Object.entries(L.reagents).forEach(([id, cfg]) => {
+          if (!labState.activeTools.has(id)) return;
+          const isBeingDragged = ctx2dState.dragging && ctx2dState.dragging.id === id;
+          const rx = isBeingDragged ? ctx2dState.dragging.x : cfg.x;
+          const ry = isBeingDragged ? ctx2dState.dragging.y : cfg.y;
+
+          ctx.save();
+          ctx.translate(rx, ry);
+          if (isBeingDragged) {
+            const overFlask = Math.hypot(rx - L.flask.x, ry - (L.flask.y - 70)) < 105;
+            if (overFlask) ctx.rotate(-0.58);
+          }
+
+          if (id === 'mg-strip') {
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.7)';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.ellipse(0, -6, 22, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(-13, -10, 26, 5);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Mg Strip', 0, 12);
+          } else {
+            // Bottle
+            ctx.fillStyle = cfg.liq;
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(-18, -50, 36, 50, 5);
+            ctx.fill(); ctx.stroke();
+            // Cap
+            ctx.fillStyle = cfg.cap;
+            ctx.fillRect(-9, -60, 18, 10);
+            // Label
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-15, -38, 30, 20);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 8.5px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(cfg.label, 0, -25);
+          }
+          ctx.restore();
+
+          if (!isBeingDragged) {
+            ctx2dState.hitBoxes.push({
+              x: cfg.x - 22, y: cfg.y - 62, w: 44, h: 66,
+              type: 'reagent', id, label: `Drag ${cfg.label} onto Flask (or click)`
+            });
+          }
+        });
+      }
+
+      function update2DPhysics(dt) {
+        if (labState.mode !== '2d') return;
+        const L = get2DLayout();
+        const maxDropY = (L.flask.y - L.burette.y) - 82;
+
+        for (let i = ctx2dState.droplets.length - 1; i >= 0; i--) {
+          const d = ctx2dState.droplets[i];
+          d.vy += 280 * dt;
+          d.y += d.vy * dt;
+          if (d.y >= maxDropY) {
+            ctx2dState.droplets.splice(i, 1);
+            ctx2dState.ripples.push({ r: 3, alpha: 0.85 });
+          }
+        }
+
+        for (let i = ctx2dState.ripples.length - 1; i >= 0; i--) {
+          const r = ctx2dState.ripples[i];
+          r.r += 32 * dt;
+          r.alpha -= 1.4 * dt;
+          if (r.alpha <= 0) ctx2dState.ripples.splice(i, 1);
+        }
+
+        ctx2dState.bubbles.forEach(b => {
+          b.y += b.speed * dt;
+          if (b.y > 120) b.y = 0;
+        });
+      }
+
+      // 2D Pointer Drag-and-Drop Handlers
+      function get2DCoords(ev) {
+        const rect = dom.canvas2d.getBoundingClientRect();
+        return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+      }
+
+      dom.canvas2d.addEventListener('pointerdown', (ev) => {
+        if (labState.mode !== '2d') return;
+        const pt = get2DCoords(ev);
+        for (let i = ctx2dState.hitBoxes.length - 1; i >= 0; i--) {
+          const hb = ctx2dState.hitBoxes[i];
+          if (pt.x >= hb.x && pt.x <= hb.x + hb.w && pt.y >= hb.y && pt.y <= hb.y + hb.h) {
+            if (hb.type === 'reagent') {
+              ctx2dState.dragging = { id: hb.id, x: pt.x, y: pt.y, startX: pt.x, startY: pt.y };
+              dom.canvas2d.setPointerCapture(ev.pointerId);
+            } else if (hb.type === 'toggle-stopcock') {
+              labState.stopcockOpen = !labState.stopcockOpen;
+              updateAllUI();
+            } else if (hb.type === 'toggle-stir') {
+              labState.stirring = !labState.stirring;
+              updateAllUI();
+            } else if (hb.type === 'toggle-heat') {
+              labState.heating = !labState.heating;
+              updateAllUI();
+            }
+            break;
+          }
+        }
+      });
+
+      dom.canvas2d.addEventListener('pointermove', (ev) => {
+        if (labState.mode !== '2d') return;
+        const pt = get2DCoords(ev);
+        if (ctx2dState.dragging) {
+          ctx2dState.dragging.x = pt.x;
+          ctx2dState.dragging.y = pt.y;
+          dom.canvas2d.style.cursor = 'grabbing';
+          dom.tooltip.style.display = 'none';
+          return;
+        }
+        let hovered = null;
+        for (let i = ctx2dState.hitBoxes.length - 1; i >= 0; i--) {
+          const hb = ctx2dState.hitBoxes[i];
+          if (pt.x >= hb.x && pt.x <= hb.x + hb.w && pt.y >= hb.y && pt.y <= hb.y + hb.h) {
+            hovered = hb;
+            break;
+          }
+        }
+        if (hovered) {
+          dom.canvas2d.style.cursor = hovered.type === 'reagent' ? 'grab' : 'pointer';
+          dom.tooltip.textContent = hovered.label;
+          dom.tooltip.style.left = `${pt.x}px`;
+          dom.tooltip.style.top = `${pt.y}px`;
+          dom.tooltip.style.display = 'block';
+        } else {
+          dom.canvas2d.style.cursor = 'default';
+          dom.tooltip.style.display = 'none';
+        }
+      });
+
+      dom.canvas2d.addEventListener('pointerup', (ev) => {
+        if (!ctx2dState.dragging) return;
+        const drag = ctx2dState.dragging;
+        ctx2dState.dragging = null;
+        dom.canvas2d.style.cursor = 'default';
+        try { dom.canvas2d.releasePointerCapture(ev.pointerId); } catch (_) {}
+
+        const L = get2DLayout();
+        const overFlask = Math.hypot(drag.x - L.flask.x, drag.y - (L.flask.y - 60)) < 115;
+        const overBeaker =
+          labState.activeTools.has('beaker') &&
+          Math.hypot(drag.x - L.beaker.x, drag.y - (L.beaker.y - 42)) < 90;
+        const wasQuickClick = Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 12;
+
+        if (overBeaker) {
+          labState.activeContainerId = 'beaker';
+          addReagentToContainer(drag.id, 'beaker');
+          notifyRNReagentAdded(drag.id, 'beaker');
+        } else if (overFlask || wasQuickClick) {
+          const targetId = labState.activeContainerId === 'beaker' && wasQuickClick ? 'beaker' : 'conical-flask';
+          if (targetId === 'beaker') {
+            addReagentToContainer(drag.id, 'beaker');
+          } else {
+            addReagent(drag.id);
+          }
+          notifyRNReagentAdded(drag.id, targetId);
+        }
+      });
+
+      dom.canvas2d.addEventListener('pointercancel', (ev) => {
+        ctx2dState.dragging = null;
+        dom.canvas2d.style.cursor = 'default';
+        try { dom.canvas2d.releasePointerCapture(ev.pointerId); } catch (_) {}
+      });
+
+      /* ==========================================================================
+       * 10. VIEWPORT RESIZING & MAIN SIMULATION LOOP
+       * ========================================================================== */
+      function handleResize() {
+        const rect = dom.stageContainer.getBoundingClientRect();
+        const w = Math.max(200, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+
+        // 2D Canvas HiDPI resize
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ctx2dState.width = w;
+        ctx2dState.height = h;
+        ctx2dState.dpr = dpr;
+        dom.canvas2d.width = Math.floor(w * dpr);
+        dom.canvas2d.height = Math.floor(h * dpr);
+        ctx2dState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 3D WebGL resize
+        if (threeCtx.initialized && threeCtx.renderer && threeCtx.camera) {
+          threeCtx.camera.aspect = w / h;
+          threeCtx.camera.updateProjectionMatrix();
+          threeCtx.renderer.setSize(w, h);
+        }
+      }
+
+      window.addEventListener('resize', handleResize);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(handleResize).observe(dom.stageContainer);
+      }
+
+      let lastTick = performance.now();
+      let dripAccum = 0;
+      let uiThrottle = 0;
+
+      function mainLoop(now) {
+        requestAnimationFrame(mainLoop);
+        const dt = Math.min(0.05, (now - lastTick) / 1000);
+        lastTick = now;
+        const elapsed = now / 1000;
+
+        let stateChanged = false;
+
+        // 1. Burette Stopcock Continuous Dripping
+        if (labState.stopcockOpen && labState.buretteVolume > 0) {
+          dripAccum += dt;
+          if (dripAccum >= 0.22) {
+            dripAccum = 0;
+            dispenseBuretteStep(0.5);
+          }
+        }
+
+        // 2. Exothermic Reaction (Mg + HCl) & Thermal Dynamics
+        if (labState.mgMass > 0 && labState.hclMoles > 0.001) {
+          labState.gasRate = Math.min(1.0, labState.mgMass * 1.1);
+          const consume = Math.min(labState.mgMass, dt * 0.045);
+          labState.mgMass -= consume;
+          labState.hclMoles = Math.max(0, labState.hclMoles - consume * 0.02);
+          // Exothermic heat spike up to ~64 °C
+          labState.temperature = Math.min(99.5, labState.temperature + dt * (labState.stirring ? 4.4 : 3.4));
+          labState.ph = computeExactPH();
+          stateChanged = true;
+        } else if (labState.gasRate > 0) {
+          labState.gasRate = Math.max(0, labState.gasRate - dt * 0.5);
+        }
+
+        // 3. Bunsen Burner Heating / Ambient Cooling
+        if (labState.heating && labState.activeTools.has('bunsen-burner')) {
+          labState.temperature = Math.min(100.0, labState.temperature + dt * 5.2);
+          stateChanged = true;
+        } else if (labState.temperature > 22.0 && labState.mgMass <= 0.02) {
+          labState.temperature = Math.max(22.0, labState.temperature - dt * 0.55);
+          stateChanged = true;
+        }
+
+        // 4. Time-Series Sampling for Exothermic & Sandbox Modes
+        if (labState.experimentId === 'exothermic' || labState.experimentId === 'sandbox') {
+          if (labState.mgMass > 0 || labState.heating || labState.temperature > 22.2) {
+            labState.elapsedTime += dt;
+            if (labState.elapsedTime - labState.lastSampleTime >= 0.75) {
+              labState.lastSampleTime = labState.elapsedTime;
+              recordDataPoint(true);
+              stateChanged = true;
+            }
+          }
+        }
+
+        // Throttled UI update for continuous thermal/pH drift
+        uiThrottle += dt;
+        if (stateChanged && uiThrottle >= 0.25) {
+          uiThrottle = 0;
+          updateAllUI();
+        }
+
+        // Render active view
+        if (labState.mode === '3d' && threeCtx.initialized) {
+          update3DScene(dt, elapsed);
+        } else {
+          update2DPhysics(dt);
+          draw2DScene(elapsed);
+        }
+      }
+
+      /* ==========================================================================
+       * 11. EXPERIMENT LOADING, MODE SWITCHING & PARENT INTEGRATION API
+       * ========================================================================== */
+      function setViewMode(targetMode) {
+        if (targetMode === '3d' && !labState.webglAvailable) {
+          labState.mode = '2d';
+          showToast('WebGL unavailable — staying in 2D Mode');
+        } else {
+          labState.mode = targetMode;
+        }
+
+        const is3D = labState.mode === '3d';
+        dom.canvas3dMount.classList.toggle('hidden', !is3D);
+        dom.canvas2d.classList.toggle('hidden', is3D);
+        dom.tooltip.style.display = 'none';
+        handleResize();
+        updateAllUI();
+      }
+
+      function loadExperiment(expId, preserveMode = true) {
+        const exp = EXPERIMENTS[expId] ? expId : 'titration';
+        const cfg = EXPERIMENTS[exp];
+
+        labState.experimentId = exp;
+        labState.activeContainerId = 'conical-flask';
+        labState.volumeAdded = 0.0;
+        labState.buretteVolume = 50.0;
+        labState.flaskVolume = 0.0;
+        labState.containerVolumesMl = { beaker: 0, 'conical-flask': 0, burette: 50 };
+        labState.hclMoles = 0.0;
+        labState.naohMoles = 0.0;
+        labState.pbMoles = 0.0;
+        labState.kiMoles = 0.0;
+        labState.mgMass = 0.0;
+        labState.ph = 7.00;
+        labState.temperature = 22.0;
+        labState.indicatorAdded = false;
+        labState.precipitateLevel = 0.0;
+        labState.precipitateHex = 0xfacc15;
+        labState.beakerHex = 0xd8f3fc;
+        labState.beakerOpacity = 0.46;
+        labState.beakerColor = 'rgba(205, 242, 252, 0.48)';
+        labState.beakerPrecipitateLevel = 0.0;
+        labState.beakerPrecipitateHex = 0xfacc15;
+        labState.beakerGasRate = 0.0;
+        labState.reactionOverride = null;
+        labState.beakerReactionOverride = null;
+        if (threeCtx) threeCtx.lastFlaskFillRatio = -1;
+        labState.gasRate = 0.0;
+        labState.stirring = false;
+        labState.heating = false;
+        labState.stopcockOpen = false;
+        labState.progress = 0;
+        labState.completed = false;
+        labState.elapsedTime = 0;
+        labState.lastSampleTime = -1;
+        labState.lastReportedProgress = -1;
+        labState.reagentsUsed = new Set();
+        labState.activeTools = new Set(cfg.defaultTools);
+        labState.dataPoints = [];
+        labState.initialReading = cfg.initialReading;
+        labState.finalReading = '—';
+        labState.resultText = 'Awaiting reaction';
+
+        if (!preserveMode && labState.webglAvailable) labState.mode = '3d';
+        dom.expSelect.value = exp;
+
+        computeVisualColor();
+        initChart();
+        updateChart();
+        syncBenchVisibility();
+        updateAllUI();
+        showToast(`Loaded: ${cfg.name}`);
+      }
+
+      // Exposed Parent App Integration API
+      window.VirtualLabAPI = {
+        init(config = {}) {
+          if (config.experimentId && EXPERIMENTS[config.experimentId]) {
+            loadExperiment(config.experimentId, true);
+          }
+          if (config.mode === '2d' || config.mode === '3d') {
+            setViewMode(config.mode);
+          }
+          if (Array.isArray(config.tools)) {
+            config.tools.forEach(t => this.addTool(t));
+          }
+          return this.getState();
+        },
+        addTool(toolId) {
+          if (TOOL_CATALOG.some(t => t.id === toolId)) {
+            labState.activeTools.add(toolId);
+            syncBenchVisibility();
+            updateAllUI();
+            return true;
+          }
+          return false;
+        },
+        removeTool(toolId) {
+          const removed = labState.activeTools.delete(toolId);
+          if (toolId === 'magnetic-stirrer') labState.stirring = false;
+          if (toolId === 'bunsen-burner') { labState.heating = false; labState.flameIntensity = 0; }
+          if (toolId === 'burette') labState.stopcockOpen = false;
+          syncBenchVisibility();
+          updateAllUI();
+          return removed;
+        },
+        toggleTool(toolId) {
+          if (labState.activeTools.has(toolId)) return this.removeTool(toolId);
+          return this.addTool(toolId);
+        },
+        toggleTelemetry() {
+          dom.telemetryPanel.classList.toggle('collapsed');
+          dom.btnToggleTelemetry.classList.toggle(
+            'active',
+            !dom.telemetryPanel.classList.contains('collapsed')
+          );
+          setTimeout(handleResize, 260);
+        },
+        guidedDispense(amountMl) {
+          if (
+            typeof amountMl !== 'number' ||
+            !Number.isFinite(amountMl) ||
+            amountMl <= 0 ||
+            amountMl > labState.buretteVolume ||
+            labState.flaskVolume + amountMl > 250
+          ) {
+            showToast('Dispensing this quantity would exceed available capacity.');
+            return false;
+          }
+          labState.stopcockOpen = true;
+          updateAllUI();
+          dispenseBuretteStep(amountMl);
+          labState.stopcockOpen = false;
+          updateAllUI();
+          return true;
+        },
+        setActiveContainer(containerId) {
+          if (!['beaker', 'conical-flask', 'burette'].includes(containerId)) return false;
+          labState.activeContainerId = containerId;
+          updateAllUI();
+          return true;
+        },
+        addChemical(chemId, amount, unit, meta, containerId, containerVolumeMl, capacityMl) {
+          const targetContainerId = ['beaker', 'conical-flask', 'burette'].includes(containerId)
+            ? containerId
+            : labState.activeContainerId;
+          const volumeMl = unit === 'mL' ? amount : unit === 'drops' ? amount * 0.05 : 0;
+          const targetCapacityMl = typeof capacityMl === 'number'
+            ? capacityMl
+            : targetContainerId === 'burette' ? 50 : 250;
+          if (
+            typeof amount !== 'number' ||
+            !Number.isFinite(amount) ||
+            amount <= 0 ||
+            (volumeMl > 0 &&
+              (typeof containerVolumeMl !== 'number' ||
+                !Number.isFinite(containerVolumeMl) ||
+                containerVolumeMl < 0 ||
+                containerVolumeMl < volumeMl ||
+                !Number.isFinite(targetCapacityMl) ||
+                targetCapacityMl <= 0 ||
+                containerVolumeMl > targetCapacityMl))
+          ) {
+            showToast('Invalid amount or container capacity exceeded.');
+            return this.getState();
+          }
+          labState.activeContainerId = targetContainerId;
+          if (targetContainerId === 'beaker' && !labState.activeTools.has('beaker')) {
+            labState.activeTools.add('beaker');
+            syncBenchVisibility();
+          }
+          if (typeof containerVolumeMl === 'number') {
+            labState.containerVolumesMl[targetContainerId] = containerVolumeMl;
+            if (targetContainerId === 'burette') labState.buretteVolume = containerVolumeMl;
+          }
+          if (targetContainerId !== 'conical-flask') {
+            labState.reagentsUsed.add(chemId);
+            triggerPourRipple();
+            syncBenchVisibility();
+            updateAllUI();
+            showToast(`Added ${amount} ${unit} ${meta && meta.name ? meta.name : chemId} to ${targetContainerId}`);
+            return this.getState();
+          }
+          const knownReagents = ['hcl', 'naoh', 'phenolphthalein', 'mg-strip', 'pb-no3-2', 'ki'];
+          if (knownReagents.includes(chemId)) {
+            addReagent(chemId, amount, containerVolumeMl);
+            return this.getState();
+          }
+          if (!labState.activeTools.has('conical-flask') && !labState.activeTools.has('beaker')) {
+            labState.activeTools.add('conical-flask');
+          }
+          labState.reagentsUsed.add(chemId);
+          const vol = typeof amount === 'number' && amount > 0 ? amount : 10;
+          if (unit !== 'g') {
+            labState.flaskVolume = containerVolumeMl;
+            labState.containerVolumesMl['conical-flask'] = containerVolumeMl;
+          }
+          const cat = meta && meta.category ? meta.category : '';
+          const conc = meta && typeof meta.concentrationM === 'number' ? meta.concentrationM : 0.1;
+          if (cat === 'Acid') {
+            labState.hclMoles += conc * (vol / 1000);
+          } else if (cat === 'Base') {
+            labState.naohMoles += conc * (vol / 1000);
+            labState.volumeAdded += vol;
+          } else if (cat === 'Indicator') {
+            labState.indicatorAdded = true;
+          } else if (cat === 'Metal') {
+            labState.mgMass = Math.min(1.0, labState.mgMass + 0.5);
+          }
+          triggerPourRipple();
+          labState.ph = computeExactPH();
+          computeVisualColor();
+          recordDataPoint(true);
+          syncBenchVisibility();
+          updateAllUI();
+          showToast(`Added ${amount || 10} ${unit || 'mL'} ${meta && meta.name ? meta.name : chemId}`);
+          return this.getState();
+        },
+        removeChemical(chemId, containerVolumesMl) {
+          labState.reagentsUsed.delete(chemId);
+          if (chemId === 'hcl') labState.hclMoles = 0;
+          if (chemId === 'naoh') labState.naohMoles = 0;
+          if (chemId === 'phenolphthalein') labState.indicatorAdded = false;
+          if (chemId === 'mg-strip') labState.mgMass = 0;
+          if (chemId === 'pb-no3-2') { labState.pbMoles = 0; labState.precipitateLevel = 0; }
+          if (chemId === 'ki') { labState.kiMoles = 0; labState.precipitateLevel = 0; }
+          if (containerVolumesMl && typeof containerVolumesMl === 'object') {
+            if (typeof containerVolumesMl['conical-flask'] === 'number') {
+              labState.flaskVolume = Math.max(0, containerVolumesMl['conical-flask']);
+              labState.containerVolumesMl['conical-flask'] = labState.flaskVolume;
+            }
+            if (typeof containerVolumesMl.beaker === 'number') {
+              labState.containerVolumesMl.beaker = Math.max(0, containerVolumesMl.beaker);
+            }
+            if (typeof containerVolumesMl.burette === 'number') {
+              labState.buretteVolume = Math.max(0, containerVolumesMl.burette);
+              labState.containerVolumesMl.burette = labState.buretteVolume;
+            }
+          }
+          labState.ph = computeExactPH();
+          computeVisualColor();
+          updateAllUI();
+          showToast(`Removed ${chemId}`);
+          return this.getState();
+        },
+        syncReactionState(containerId, reaction, containerVolumeMl) {
+          if (!reaction || typeof reaction !== 'object') return this.getState();
+          if (containerId === 'beaker') {
+            labState.beakerReactionOverride = reaction;
+            if (typeof containerVolumeMl === 'number') {
+              labState.containerVolumesMl.beaker = Math.max(0, Math.min(250, containerVolumeMl));
+            }
+            const c = hexStringToRgba(reaction.liquidColorHex, reaction.liquidOpacity);
+            labState.beakerColor = c.rgba;
+            labState.beakerHex = c.num;
+            labState.beakerOpacity = c.opacity;
+            labState.beakerPrecipitateLevel = Number(reaction.precipitateLevel) || 0;
+            if (reaction.precipitateColor) {
+              labState.beakerPrecipitateHex = hexStringToRgba(reaction.precipitateColor, 1).num;
+            }
+            labState.beakerGasRate = Number(reaction.gasRate) || 0;
+            updateAllUI();
+            return this.getState();
+          }
+          labState.reactionOverride = reaction;
+          if (typeof containerVolumeMl === 'number') {
+            labState.flaskVolume = Math.max(0, Math.min(250, containerVolumeMl));
+            labState.containerVolumesMl['conical-flask'] = labState.flaskVolume;
+          }
+          if (typeof reaction.ph === 'number') labState.ph = reaction.ph;
+          if (typeof reaction.temperatureC === 'number' && !labState.heating) {
+            labState.temperature = reaction.temperatureC;
+          }
+          labState.precipitateLevel = Number(reaction.precipitateLevel) || 0;
+          if (reaction.precipitateColor) {
+            labState.precipitateHex = hexStringToRgba(reaction.precipitateColor, 1).num;
+          }
+          labState.gasRate = Number(reaction.gasRate) || 0;
+          if (reaction.equation && reaction.matchedRuleId) {
+            labState.resultText = reaction.observation || reaction.equation;
+          }
+          computeVisualColor();
+          updateAllUI();
+          return this.getState();
+        },
+        reset() {
+          loadExperiment(labState.experimentId, true);
+        },
+        getState() {
+          return {
+            ...labState,
+            activeTools: Array.from(labState.activeTools),
+            reagentsUsed: Array.from(labState.reagentsUsed)
+          };
+        }
+      };
+
+      /* ==========================================================================
+       * 12. EVENT LISTENERS & BOOTSTRAP
+       * ========================================================================== */
+      dom.expSelect.addEventListener('change', (e) => loadExperiment(e.target.value, true));
+      dom.btnMode2d.addEventListener('click', () => setViewMode('2d'));
+      dom.btnMode3d.addEventListener('click', () => setViewMode('3d'));
+
+      dom.btnToggleTools.addEventListener('click', () => {
+        dom.toolsDrawer.classList.toggle('collapsed');
+        dom.btnToggleTools.classList.toggle('active', !dom.toolsDrawer.classList.contains('collapsed'));
+        setTimeout(handleResize, 260);
+      });
+      dom.btnCloseTools.addEventListener('click', () => {
+        dom.toolsDrawer.classList.add('collapsed');
+        dom.btnToggleTools.classList.remove('active');
+        setTimeout(handleResize, 260);
+      });
+
+      dom.btnToggleTelemetry.addEventListener('click', () => {
+        dom.telemetryPanel.classList.toggle('collapsed');
+        dom.btnToggleTelemetry.classList.toggle('active', !dom.telemetryPanel.classList.contains('collapsed'));
+        setTimeout(handleResize, 260);
+      });
+      dom.btnCloseTelemetry.addEventListener('click', () => {
+        dom.telemetryPanel.classList.add('collapsed');
+        dom.btnToggleTelemetry.classList.remove('active');
+        setTimeout(handleResize, 260);
+      });
+
+      dom.btnReset.addEventListener('click', () => window.VirtualLabAPI.reset());
+
+      dom.btnFullscreen.addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.();
+          } else {
+            document.exitFullscreen?.();
+          }
+        } catch (err) {
+          showToast('Fullscreen restricted by host container');
+        }
+      });
+
+      const mobileToolsFab = document.getElementById('mobile-tools-fab');
+      if (mobileToolsFab) {
+        mobileToolsFab.addEventListener('click', () => {
+          dom.toolsDrawer.classList.toggle('collapsed');
+          dom.btnToggleTools.classList.toggle('active', !dom.toolsDrawer.classList.contains('collapsed'));
+          if (!dom.toolsDrawer.classList.contains('collapsed')) {
+            dom.telemetryPanel.classList.add('collapsed');
+            dom.btnToggleTelemetry.classList.remove('active');
+          }
+        });
+      }
+
+      const labpadHud = document.getElementById('labpad-hud');
+      function setLabpadMinimized(minimize) {
+        dom.labpadBody.style.display = minimize ? 'none' : 'block';
+        dom.btnMinimizeLabpad.textContent = minimize ? '▸' : '▾';
+        if (labpadHud) labpadHud.classList.toggle('minimized', minimize);
+      }
+
+      dom.btnMinimizeLabpad.addEventListener('click', () => {
+        const hidden = dom.labpadBody.style.display === 'none';
+        setLabpadMinimized(!hidden);
+      });
+
+      if (labpadHud) {
+        const headerEl = labpadHud.querySelector('.labpad-header');
+        if (headerEl) {
+          headerEl.addEventListener('click', (e) => {
+            if (e.target === dom.btnMinimizeLabpad) return;
+            const hidden = dom.labpadBody.style.display === 'none';
+            if (hidden) setLabpadMinimized(false);
+          });
+        }
+      }
+
+      document.querySelectorAll('#camera-presets-bar .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+      });
+
+      dom.qaStopcock.addEventListener('click', () => {
+        if (!labState.activeTools.has('burette')) labState.activeTools.add('burette');
+        labState.stopcockOpen = !labState.stopcockOpen;
+        syncBenchVisibility();
+        updateAllUI();
+      });
+
+      dom.qaDrop.addEventListener('click', () => dispenseBuretteStep(1.0));
+
+      dom.qaStir.addEventListener('click', () => {
+        if (!labState.activeTools.has('magnetic-stirrer')) labState.activeTools.add('magnetic-stirrer');
+        labState.stirring = !labState.stirring;
+        syncBenchVisibility();
+        updateAllUI();
+      });
+
+      dom.qaHeat.addEventListener('click', () => {
+        if (!labState.activeTools.has('bunsen-burner')) labState.activeTools.add('bunsen-burner');
+        labState.heating = !labState.heating;
+        syncBenchVisibility();
+        updateAllUI();
+      });
+
+      // Support iframe/WebView postMessage control alongside VirtualLabAPI
+      window.addEventListener('message', (ev) => {
+        const msg = ev && ev.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'CHEMBLAB_INIT') window.VirtualLabAPI.init(msg.config || {});
+        else if (msg.type === 'CHEMBLAB_ADD_TOOL' && msg.toolId) window.VirtualLabAPI.addTool(msg.toolId);
+        else if (msg.type === 'CHEMBLAB_REMOVE_TOOL' && msg.toolId) window.VirtualLabAPI.removeTool(msg.toolId);
+        else if (msg.type === 'CHEMBLAB_TOGGLE_TOOL' && msg.toolId) window.VirtualLabAPI.toggleTool(msg.toolId);
+        else if (msg.type === 'CHEMBLAB_SET_CONTAINER' && msg.containerId) {
+          window.VirtualLabAPI.setActiveContainer(msg.containerId);
+        }
+        else if (msg.type === 'CHEMBLAB_ADD_CHEMICAL' && msg.chemicalId) {
+          window.VirtualLabAPI.addChemical(
+            msg.chemicalId,
+            msg.amount,
+            msg.unit,
+            msg.meta,
+            msg.targetContainerId,
+            msg.containerVolumeMl,
+            msg.capacityMl
+          );
+        }
+        else if (msg.type === 'CHEMBLAB_REMOVE_CHEMICAL' && msg.chemicalId) {
+          window.VirtualLabAPI.removeChemical(msg.chemicalId, msg.containerVolumesMl);
+        }
+        else if (msg.type === 'CHEMBLAB_SYNC_REACTION') {
+          window.VirtualLabAPI.syncReactionState(msg.containerId, msg.reaction, msg.containerVolumeMl);
+        }
+        else if (msg.type === 'CHEMBLAB_RESET') window.VirtualLabAPI.reset();
+        else if (msg.type === 'CHEMBLAB_TOGGLE_TELEMETRY') window.VirtualLabAPI.toggleTelemetry();
+        else if (msg.type === 'CHEMBLAB_GUIDED_DISPENSE') {
+          window.VirtualLabAPI.guidedDispense(msg.amountMl);
+        }
+      });
+
+      // Collapse side drawers initially on compact viewports (<= 1120px) to avoid stage occlusion
+      if (window.innerWidth <= 1120) {
+        dom.toolsDrawer.classList.add('collapsed');
+        dom.btnToggleTools.classList.remove('active');
+        dom.telemetryPanel.classList.add('collapsed');
+        dom.btnToggleTelemetry.classList.remove('active');
+      }
+      // Bootstrap Application with Safe WebGL Try/Catch Fallback
+      try {
+        initThreeScene();
+        labState.webglAvailable = true;
+        labState.mode = '3d';
+      } catch (err) {
+        console.warn('[CHEMBLAB] WebGL/Three.js initialization failed; falling back to 2D Canvas:', err);
+        labState.webglAvailable = false;
+        labState.mode = '2d';
+      }
+
+      loadExperiment('titration', true);
+      setViewMode(labState.mode);
+      handleResize();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>

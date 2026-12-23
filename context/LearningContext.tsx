@@ -27,7 +27,7 @@ interface LearningContextValue {
 const LearningContext = createContext<LearningContextValue | null>(null);
 
 export function LearningProvider({ children }: { children: React.ReactNode }) {
-  const [isHydrated, setIsHydrated] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(true);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [completedChapterIds, setCompletedChapterIds] = useState<string[]>([]);
   const [recentChapterIds, setRecentChapterIds] = useState<string[]>([]);
@@ -39,13 +39,17 @@ export function LearningProvider({ children }: { children: React.ReactNode }) {
   const hydrate = useCallback(async () => {
     setStorageError(null);
     try {
+      const storagePromise = Promise.all([
+        AsyncStorage.getItem(STORAGE_KEYS.completedChapters),
+        AsyncStorage.getItem(STORAGE_KEYS.recentChapters),
+        AsyncStorage.getItem(STORAGE_KEYS.recentFormulas),
+        AsyncStorage.getItem(STORAGE_KEYS.lastActiveChapter),
+      ]);
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Learning progress hydration timed out')), 1500);
+      });
       const [completedRaw, recentChapRaw, recentFormRaw, lastActiveRaw] =
-        await Promise.all([
-          AsyncStorage.getItem(STORAGE_KEYS.completedChapters),
-          AsyncStorage.getItem(STORAGE_KEYS.recentChapters),
-          AsyncStorage.getItem(STORAGE_KEYS.recentFormulas),
-          AsyncStorage.getItem(STORAGE_KEYS.lastActiveChapter),
-        ]);
+        await Promise.race([storagePromise, timeoutPromise]);
 
       if (completedRaw) {
         const parsed = JSON.parse(completedRaw);

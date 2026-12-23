@@ -173,6 +173,37 @@ export const Lab3DCanvas = React.forwardRef<Lab3DCanvasHandle, Lab3DCanvasProps>
             >
               {LAB_APPARATUS.map((item) => {
                 const active = item.id === selectedApparatusId;
+                if (Platform.OS === 'web') {
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic();
+                        onSelectApparatus(active ? null : item.id);
+                      }}
+                      style={{
+                        minWidth: 105,
+                        minHeight: 58,
+                        borderRadius: 12,
+                        border: `1px solid ${active ? theme.colors.primary : theme.colors.border}`,
+                        background: active
+                          ? `${theme.colors.primary}24`
+                          : theme.colors.surfaceElevated,
+                        color: theme.colors.text,
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        padding: 8,
+                      }}>
+                      <div style={{ color: item.accentColor, fontWeight: 800 }}>
+                        {item.shortLabel}
+                      </div>
+                      <div style={{ color: theme.colors.textMuted, fontSize: 11 }}>
+                        {item.category}
+                      </div>
+                    </button>
+                  );
+                }
                 return (
                   <Pressable
                     key={item.id}

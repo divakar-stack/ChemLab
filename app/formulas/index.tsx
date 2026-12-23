@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
@@ -21,8 +21,89 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/StateViews';
+import { REFERENCE_FORMULAS, ReferenceFormula } from '@/data/formulas';
 
-type FormulaTab = 'formulas' | 'constants' | 'finder';
+type FormulaTab = 'formulas' | 'syllabus' | 'constants' | 'finder';
+type FormulaDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
+
+const DIFFICULTY_LEVELS: ('All' | FormulaDifficulty)[] = [
+  'All',
+  'Beginner',
+  'Intermediate',
+  'Advanced',
+];
+
+function getFormulaDifficulty(item: ReferenceFormula): FormulaDifficulty {
+  if (item.level === 'Class 11') return 'Beginner';
+  if (item.level === 'M.Sc') return 'Advanced';
+  return 'Intermediate';
+}
+
+const ReferenceFormulaCard = memo(function ReferenceFormulaCard({
+  item,
+  accent,
+  surfaceBorder,
+  bgSecondary,
+  textColor,
+  mutedColor,
+  secondaryColor,
+  onExplain,
+}: {
+  item: ReferenceFormula;
+  accent: string;
+  surfaceBorder: string;
+  bgSecondary: string;
+  textColor: string;
+  mutedColor: string;
+  secondaryColor: string;
+  onExplain: (query: string) => void;
+}) {
+  return (
+    <GlassCard accentColor={accent}>
+      <View style={styles.cardTop}>
+        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', flex: 1 }}>
+          <Badge label={getFormulaDifficulty(item)} color={accent} />
+          <Badge label={item.category} color={secondaryColor} />
+        </View>
+        <Pressable
+          onPress={() => onExplain(`${item.name} (${item.equation})`)}
+          hitSlop={8}
+          style={[
+            styles.calcBtn,
+            { backgroundColor: `${accent}18`, borderColor: `${accent}55` },
+          ]}>
+          <Text style={[styles.calcBtnText, { color: accent }]}>Explain ✨</Text>
+        </Pressable>
+      </View>
+
+      <Text style={{ color: textColor, fontSize: 16, fontWeight: '700', marginTop: 8 }}>
+        {item.name}
+      </Text>
+
+      <View
+        style={[
+          styles.exprBox,
+          { backgroundColor: bgSecondary, borderColor: surfaceBorder },
+        ]}>
+        <Text
+          style={{
+            color: accent,
+            fontFamily: 'SpaceMono',
+            fontSize: 14,
+            fontWeight: '700',
+          }}>
+          {item.equation}
+        </Text>
+      </View>
+
+      {item.variables ? (
+        <Text style={{ color: mutedColor, fontSize: 12, marginTop: 8, lineHeight: 17 }}>
+          {item.variables}
+        </Text>
+      ) : null}
+    </GlassCard>
+  );
+});
 
 const FINDER_VARS = [
   'P', 'V', 'n', 'T', 'm', 'M', 'rho', 'dG', 'dH', 'dS', 'pH', 'pKa', 'E', 'Q', 'k', 't', 'h', 'nu', 'IHD',
@@ -36,6 +117,9 @@ export default function FormulaLibraryScreen() {
   const [activeTab, setActiveTab] = useState<FormulaTab>('formulas');
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'all' | FormulaCategoryId>('all');
+  const [refQuery, setRefQuery] = useState('');
+  const [selectedRefLevel, setSelectedRefLevel] = useState<'All' | FormulaDifficulty>('All');
+  const [selectedRefCategory, setSelectedRefCategory] = useState<string>('All');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [copiedSymbol, setCopiedSymbol] = useState<string | null>(null);
   const [selectedFinderVars, setSelectedFinderVars] = useState<string[]>([]);
@@ -46,7 +130,7 @@ export default function FormulaLibraryScreen() {
   const [explainError, setExplainError] = useState<string | null>(null);
   const [explainResult, setExplainResult] = useState<FormulaExplainResult | null>(null);
 
-  const handleOpenExplain = async (targetQuery: string) => {
+  const handleOpenExplain = useCallback(async (targetQuery: string) => {
     setExplainVisible(true);
     setExplainLoading(true);
     setExplainError(null);
@@ -61,7 +145,51 @@ export default function FormulaLibraryScreen() {
     } finally {
       setExplainLoading(false);
     }
-  };
+  }, []);
+
+  const refCategories = useMemo(
+    () => ['All', ...Array.from(new Set(REFERENCE_FORMULAS.map((f) => f.category)))],
+    []
+  );
+
+  const filteredRefFormulas = useMemo(() => {
+    const q = refQuery.trim().toLowerCase();
+    return REFERENCE_FORMULAS.filter((f) => {
+      if (selectedRefLevel !== 'All' && getFormulaDifficulty(f) !== selectedRefLevel) return false;
+      if (selectedRefCategory !== 'All' && f.category !== selectedRefCategory) return false;
+      if (!q) return true;
+      return (
+        f.name.toLowerCase().includes(q) ||
+        f.equation.toLowerCase().includes(q) ||
+        f.category.toLowerCase().includes(q) ||
+        (f.variables?.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [refQuery, selectedRefLevel, selectedRefCategory]);
+
+  const renderRefFormulaItem = useCallback(
+    ({ item }: { item: ReferenceFormula }) => (
+      <ReferenceFormulaCard
+        item={item}
+        accent={theme.colors.primary}
+        surfaceBorder={theme.colors.glassBorder}
+        bgSecondary={theme.colors.backgroundSecondary}
+        textColor={theme.colors.text}
+        mutedColor={theme.colors.textSecondary}
+        secondaryColor={theme.colors.secondary}
+        onExplain={handleOpenExplain}
+      />
+    ),
+    [
+      theme.colors.primary,
+      theme.colors.glassBorder,
+      theme.colors.backgroundSecondary,
+      theme.colors.text,
+      theme.colors.textSecondary,
+      theme.colors.secondary,
+      handleOpenExplain,
+    ]
+  );
 
   const handleCopyConstant = async (symbol: string, value: string) => {
     await Clipboard.setStringAsync(value);
@@ -168,10 +296,14 @@ export default function FormulaLibraryScreen() {
       </View>
 
       {/* Top Sub-Tabs */}
-      <View style={[styles.subTabRow, styles.sectionGap]}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={[styles.chipsScroll, styles.sectionGap]}>
         {(
           [
             { id: 'formulas', label: 'Formulas' },
+            { id: 'syllabus', label: `All ${REFERENCE_FORMULAS.length} Syllabus` },
             { id: 'constants', label: 'Constants & Ions' },
             { id: 'finder', label: 'Formula Finder' },
           ] as const
@@ -199,7 +331,114 @@ export default function FormulaLibraryScreen() {
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
+
+      {activeTab === 'syllabus' && (
+        <View>
+          <View style={styles.sectionGap}>
+            <SearchBar
+              value={refQuery}
+              onChangeText={setRefQuery}
+              placeholder="Search 200+ chemistry formulas..."
+            />
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipsScroll}
+            style={styles.sectionGap}>
+            {DIFFICULTY_LEVELS.map((lvl) => {
+              const active = selectedRefLevel === lvl;
+              return (
+                <Pressable
+                  key={lvl}
+                  onPress={() => setSelectedRefLevel(lvl)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: active ? theme.colors.primarySoft : theme.colors.surface,
+                      borderColor: active ? theme.colors.primary : theme.colors.border,
+                    },
+                  ]}>
+                  <Text
+                    style={[
+                      theme.typography.caption,
+                      {
+                        color: active ? theme.colors.primary : theme.colors.textSecondary,
+                        fontWeight: '700',
+                      },
+                    ]}>
+                    {lvl}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipsScroll}
+            style={styles.sectionGap}>
+            {refCategories.map((cat) => {
+              const active = selectedRefCategory === cat;
+              return (
+                <Pressable
+                  key={cat}
+                  onPress={() => setSelectedRefCategory(cat)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: active ? theme.colors.secondarySoft : theme.colors.surface,
+                      borderColor: active ? theme.colors.secondary : theme.colors.border,
+                    },
+                  ]}>
+                  <Text
+                    style={[
+                      theme.typography.caption,
+                      {
+                        color: active ? theme.colors.secondary : theme.colors.textSecondary,
+                        fontWeight: '600',
+                      },
+                    ]}>
+                    {cat}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          <SectionHeader
+            title="Syllabus Formula Bank"
+            subtitle={`${filteredRefFormulas.length} of ${REFERENCE_FORMULAS.length} formulas`}
+          />
+
+          {filteredRefFormulas.length === 0 ? (
+            <EmptyState
+              title="No matching formulas"
+              message="Try clearing your search or selecting All levels."
+              actionLabel="Reset Filters"
+              onAction={() => {
+                setRefQuery('');
+                setSelectedRefLevel('All');
+                setSelectedRefCategory('All');
+              }}
+            />
+          ) : (
+            <FlatList
+              data={filteredRefFormulas}
+              keyExtractor={(item) => item.id}
+              renderItem={renderRefFormulaItem}
+              scrollEnabled={false}
+              initialNumToRender={12}
+              maxToRenderPerBatch={12}
+              windowSize={5}
+              ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+            />
+          )}
+        </View>
+      )}
 
       {activeTab === 'constants' && (
         <View style={styles.listGap}>

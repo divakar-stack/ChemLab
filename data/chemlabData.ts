@@ -306,6 +306,17 @@ export const EXPLORE_FEATURES: ExploreFeature[] = [
     gradient: ['#D97706', '#B45309'],
     highlights: ['Formula & IUPAC lookup', 'Phase & solubility data', 'Safety & GHS classifications'],
   },
+  {
+    id: 'formula-library',
+    title: 'Formula Library',
+    subtitle: 'Essential equations, laws & constants',
+    description:
+      'Quick-reference chemistry formulas for atomic structure, stoichiometry, thermodynamics, kinetics, equilibrium, and electrochemistry.',
+    badge: 'Reference',
+    icon: 'document-text-outline',
+    gradient: ['#0891B2', '#0E7490'],
+    highlights: ['Class 11–12 and university formulas', 'Searchable syllabus categories', 'Fundamental constants & variable finder'],
+  },
 ];
 
 export const MORE_ITEMS: MoreItem[] = [

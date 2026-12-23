@@ -1829,5 +1829,1349 @@
         "timestamp": "2026-12-16T15:33:06.741916+00:00"
       }
     ]
+  },
+  "conv-548639ec0d": {
+    "user_id": null,
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-19T13:02:25.971969+00:00",
+    "messages": [
+      {
+        "id": "u-7580b5c34d",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-19T13:02:25.970476+00:00"
+      },
+      {
+        "id": "a-4422a8201a",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-19T13:02:25.970476+00:00"
+      }
+    ]
+  },
+  "conv-0979ae43bc": {
+    "user_id": null,
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-19T13:07:29.185519+00:00",
+    "messages": [
+      {
+        "id": "u-a66ed09190",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-19T13:07:29.183440+00:00"
+      },
+      {
+        "id": "a-1d6bc09b04",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "GEMINI_API_KEY is not configured on the backend server; deterministic tools are active.",
+        "timestamp": "2026-12-19T13:07:29.183440+00:00"
+      }
+    ]
+  },
+  "conv-693547a75e": {
+    "user_id": "1b421768-7a71-43b4-805e-23fdf5a48cc1",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-19T14:00:54.242359+00:00",
+    "messages": [
+      {
+        "id": "u-8d6da28749",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-19T14:00:54.204457+00:00"
+      },
+      {
+        "id": "a-ab799a73b9",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-19T14:00:54.204457+00:00"
+      }
+    ]
+  },
+  "conv-81d5fb4dea": {
+    "user_id": "ad400b77-ce4e-4e49-b703-ffc021f7dabc",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-19T14:04:28.358563+00:00",
+    "messages": [
+      {
+        "id": "u-151a8f49ee",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-19T14:04:28.357156+00:00"
+      },
+      {
+        "id": "a-9055eea5cd",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-19T14:04:28.357156+00:00"
+      }
+    ]
+  },
+  "conv-d7174ab21a": {
+    "user_id": "561ecc57-2d05-426b-acbb-8faed8041042",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T06:03:23.578678+00:00",
+    "messages": [
+      {
+        "id": "u-cc1da676b1",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T06:03:23.537889+00:00"
+      },
+      {
+        "id": "a-2b62e9461a",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T06:03:23.537889+00:00"
+      }
+    ]
+  },
+  "conv-6fe0fd59c8": {
+    "user_id": "0a02d5e0-a10e-4493-a6d0-32b8c2c7afb3",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T06:06:28.682046+00:00",
+    "messages": [
+      {
+        "id": "u-54f2d49e34",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T06:06:28.680611+00:00"
+      },
+      {
+        "id": "a-48cda695ab",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T06:06:28.680611+00:00"
+      }
+    ]
+  },
+  "conv-f535f2fb26": {
+    "user_id": "5996ffa9-f968-472f-8782-492eb3ad19ba",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T06:48:14.170383+00:00",
+    "messages": [
+      {
+        "id": "u-6aa0c7fead",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T06:48:14.168467+00:00"
+      },
+      {
+        "id": "a-2f4b60b60a",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T06:48:14.168467+00:00"
+      }
+    ]
+  },
+  "conv-f747c28b8a": {
+    "user_id": "be19cfc8-2ba1-424d-adc8-e49232471438",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T07:00:23.865883+00:00",
+    "messages": [
+      {
+        "id": "u-d4ad37e908",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T07:00:23.864517+00:00"
+      },
+      {
+        "id": "a-fc00e33255",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T07:00:23.864517+00:00"
+      }
+    ]
+  },
+  "conv-1f176fd447": {
+    "user_id": "6288cf09-0b7f-42ed-8fdd-858a4813162c",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T07:05:05.990214+00:00",
+    "messages": [
+      {
+        "id": "u-0244fddd3a",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T07:05:05.988639+00:00"
+      },
+      {
+        "id": "a-aaa465a547",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T07:05:05.988639+00:00"
+      }
+    ]
+  },
+  "conv-82ef13c799": {
+    "user_id": "086b4ab0-1e22-43b1-83cb-841f0efeed42",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T07:18:38.090578+00:00",
+    "messages": [
+      {
+        "id": "u-896fc65c50",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T07:18:38.088754+00:00"
+      },
+      {
+        "id": "a-a27deb6ba7",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T07:18:38.088754+00:00"
+      }
+    ]
+  },
+  "conv-8ee762a7ea": {
+    "user_id": "0cd6c2e6-5c24-4781-ac1e-2584487225a7",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T07:20:38.388599+00:00",
+    "messages": [
+      {
+        "id": "u-6c41d5c1db",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T07:20:38.387143+00:00"
+      },
+      {
+        "id": "a-48f9a11826",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T07:20:38.387143+00:00"
+      }
+    ]
+  },
+  "conv-27a2a456b7": {
+    "user_id": "ab426345-3c9f-4acc-ab5e-add22db96fad",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T07:27:23.912606+00:00",
+    "messages": [
+      {
+        "id": "u-06dc0a5bf9",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T07:27:23.911078+00:00"
+      },
+      {
+        "id": "a-e7e27d3004",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T07:27:23.911078+00:00"
+      }
+    ]
+  },
+  "conv-58f397a93a": {
+    "user_id": "df5a8fa9-58d4-420e-8c64-17fc22206ed0",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T07:28:16.659893+00:00",
+    "messages": [
+      {
+        "id": "u-b81142197f",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T07:28:16.658510+00:00"
+      },
+      {
+        "id": "a-3476f418bc",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T07:28:16.658510+00:00"
+      }
+    ]
+  },
+  "conv-1f9dbfd33c": {
+    "user_id": "56455e1f-4f58-430a-8f55-7bc7ae9a15c6",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T07:33:48.239127+00:00",
+    "messages": [
+      {
+        "id": "u-d37f0340f0",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T07:33:48.237115+00:00"
+      },
+      {
+        "id": "a-0b7c2746ff",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T07:33:48.237115+00:00"
+      }
+    ]
+  },
+  "conv-254a7c914d": {
+    "user_id": "82401dd5-8b02-4e72-9c36-8c79710383c7",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-20T07:48:55.969703+00:00",
+    "messages": [
+      {
+        "id": "u-a05317d7e6",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-20T07:48:55.967952+00:00"
+      },
+      {
+        "id": "a-c6bc10a74d",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-20T07:48:55.967952+00:00"
+      }
+    ]
+  },
+  "conv-5214a91cd9": {
+    "user_id": "6b4dcf24-c410-40d0-bcf3-085ddb46f9ed",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-22T01:58:00.797924+00:00",
+    "messages": [
+      {
+        "id": "u-6b76334e41",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-22T01:58:00.784203+00:00"
+      },
+      {
+        "id": "a-cdd85a6116",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Network or service error while contacting Gemini.",
+        "timestamp": "2026-12-22T01:58:00.784203+00:00"
+      }
+    ]
+  },
+  "conv-434c3e04b4": {
+    "user_id": "c01ab5ea-3b9b-49a5-8d50-1a1b76540b16",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-22T02:06:18.948706+00:00",
+    "messages": [
+      {
+        "id": "u-626acb2cd8",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-22T02:06:18.946211+00:00"
+      },
+      {
+        "id": "a-39e04db0e3",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Network or service error while contacting Gemini.",
+        "timestamp": "2026-12-22T02:06:18.946211+00:00"
+      }
+    ]
+  },
+  "conv-ec3e6182bf": {
+    "user_id": "ba175f4f-650b-4666-8b3f-6c73a39dced5",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-22T02:06:36.902093+00:00",
+    "messages": [
+      {
+        "id": "u-b233ad92ea",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-22T02:06:36.900611+00:00"
+      },
+      {
+        "id": "a-a98e2339be",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-22T02:06:36.900611+00:00"
+      }
+    ]
+  },
+  "conv-7b41d85e5c": {
+    "user_id": "b7e35acd-9755-4e49-8c34-4c2cc8b1779b",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-22T02:07:15.203770+00:00",
+    "messages": [
+      {
+        "id": "u-84478c4594",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-22T02:07:15.201318+00:00"
+      },
+      {
+        "id": "a-194ae3f167",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Gemini API quota or rate limit exceeded.",
+        "timestamp": "2026-12-22T02:07:15.201318+00:00"
+      }
+    ]
+  },
+  "conv-eff30565b5": {
+    "user_id": "3789e864-3597-4bbb-95e2-67fa537cc3f9",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-23T03:00:30.747258+00:00",
+    "messages": [
+      {
+        "id": "u-0c68291a50",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-23T03:00:30.730788+00:00"
+      },
+      {
+        "id": "a-15d48e327c",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Network or service error while contacting Gemini.",
+        "timestamp": "2026-12-23T03:00:30.730788+00:00"
+      }
+    ]
+  },
+  "conv-73fcf9ebc4": {
+    "user_id": "6a2a174d-f9f3-4591-b196-a8c86ebd5230",
+    "title": "Balance Fe + O2 -> Fe2O3",
+    "preview": "Balance Fe + O2 -> Fe2O3",
+    "updated_at": "2026-12-23T03:10:14.544262+00:00",
+    "messages": [
+      {
+        "id": "u-085b9224a6",
+        "role": "user",
+        "content": "Balance Fe + O2 -> Fe2O3",
+        "equations": [],
+        "tool_results": [],
+        "sources": [],
+        "model_used": null,
+        "detected_language": null,
+        "uncertainty_note": null,
+        "timestamp": "2026-12-23T03:10:14.539252+00:00"
+      },
+      {
+        "id": "a-bc9f299beb",
+        "role": "assistant",
+        "content": "Here is the verified result from ChemLab’s deterministic chemistry tools:\n\n• **Balanced equation: 4Fe + 3O2 → 2Fe2O3**\n\n• **Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2**",
+        "equations": [
+          "4Fe + 3O2 → 2Fe2O3"
+        ],
+        "tool_results": [
+          {
+            "tool_name": "equation_balancer",
+            "summary": "Balanced equation: 4Fe + 3O2 → 2Fe2O3",
+            "data": {
+              "ok": true,
+              "balanced_equation": "4Fe + 3O2 → 2Fe2O3",
+              "coefficients": [
+                4,
+                3,
+                2
+              ],
+              "atom_check": {
+                "Fe": 4,
+                "O": 6
+              }
+            }
+          },
+          {
+            "tool_name": "periodic_table_lookup",
+            "summary": "Iron (Fe, Z=26) — 55.845 u, [Ar] 3d6 4s2",
+            "data": {
+              "symbol": "Fe",
+              "atomic_number": 26,
+              "name": "Iron",
+              "mass": 55.845,
+              "category": "Transition Metal",
+              "config": "[Ar] 3d6 4s2"
+            }
+          }
+        ],
+        "sources": [],
+        "model_used": "deterministic-tools",
+        "detected_language": "english",
+        "uncertainty_note": "Network or service error while contacting Gemini.",
+        "timestamp": "2026-12-23T03:10:14.539252+00:00"
+      }
+    ]
   }
 }

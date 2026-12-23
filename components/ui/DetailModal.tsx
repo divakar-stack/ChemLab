@@ -129,7 +129,7 @@ export function DetailModal({ visible, data, onClose }: DetailModalProps) {
                     borderColor: theme.colors.glassBorder,
                   },
                 ]}>
-                <Text style={[theme.typography.label, { color: theme.colors.primary, marginBottom: 4 }]}>
+                <Text style={[theme.typography.eyebrow, { color: theme.colors.primary, marginBottom: 4 }]}>
                   REPRESENTATION
                 </Text>
                 <Text
@@ -205,9 +205,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(2, 6, 23, 0.72)',
   },
   sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
     paddingHorizontal: 20,
     paddingTop: 10,
     maxWidth: 680,
@@ -233,15 +235,15 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   equationBox: {
     padding: 14,
-    borderRadius: 14,
+    borderRadius: 10,
     borderWidth: 1,
   },
   factsGrid: {
@@ -253,7 +255,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     minWidth: '45%',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
   },
   bulletRow: {

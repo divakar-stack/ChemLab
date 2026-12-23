@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiRequest } from '@/services/apiClient';
 import { balanceChemicalEquation } from '@/services/equationBalancer';
-import { hybridApiRequest } from '@/services/hybridApiClient';
 import { MOLECULES } from '@/data/moleculesData';
 import { FORMULAS } from '@/data/formulaData';
+import { searchOfflineCompounds } from '@/services/offlineCompoundDb';
 
 export type TutorLanguage = 'auto' | 'english' | 'tamil' | 'tanglish';
 
@@ -118,13 +118,14 @@ function detectLocalLang(text: string, pref: TutorLanguage): string {
   return 'english';
 }
 
-function buildOfflineReply(
+export async function buildOfflineReply(
   message: string,
   langPref: TutorLanguage,
   paperMode: boolean
-): TutorMessageItem {
+): Promise<TutorMessageItem> {
   const lang = detectLocalLang(message, langPref);
   const lower = message.toLowerCase();
+  const localAnswerLabel = '**Local ChemLab answer — Gemini unavailable.**\n\n';
   const equations: string[] = [];
   const toolSummaries: string[] = [];
 
@@ -141,11 +142,12 @@ function buildOfflineReply(
         id: `a-${Date.now()}`,
         role: 'assistant',
         content:
-          lang === 'tamil'
-            ? `**சமநிலைப்படுத்தப்பட்ட சமன்பாடு:** ${bal.balancedEquation}\n\n${bal.steps.map((s) => `• ${s.title}: ${s.detail}`).join('\n')}`
-            : lang === 'tanglish'
-            ? `**Balanced Equation:** ${bal.balancedEquation}\n\n${bal.steps.map((s) => `• ${s.detail}`).join('\n')}`
-            : `**Balanced Equation:** ${bal.balancedEquation}\n\n${bal.steps.map((s) => `• **${s.title}**: ${s.detail}`).join('\n')}`,
+          localAnswerLabel +
+            (lang === 'tamil'
+              ? `**சமநிலைப்படுத்தப்பட்ட சமன்பாடு:** ${bal.balancedEquation}\n\n${bal.steps.map((s) => `• ${s.title}: ${s.detail}`).join('\n')}`
+              : lang === 'tanglish'
+              ? `**Balanced Equation:** ${bal.balancedEquation}\n\n${bal.steps.map((s) => `• ${s.detail}`).join('\n')}`
+              : `**Balanced Equation:** ${bal.balancedEquation}\n\n${bal.steps.map((s) => `• **${s.title}**: ${s.detail}`).join('\n')}`),
         equations,
         toolSummaries,
         modelUsed: 'offline-deterministic-balancer',
@@ -164,7 +166,7 @@ function buildOfflineReply(
     return {
       id: `a-${Date.now()}`,
       role: 'assistant',
-      content: `**${molMatch.commonName} (${molMatch.formula})**\n• IUPAC: ${molMatch.iupacName}\n• Geometry: ${molMatch.geometry}\n• Molecular Weight: ${molMatch.molecularWeight.value ?? 'N/A'}\n\n${molMatch.description}`,
+      content: `${localAnswerLabel}**${molMatch.commonName} (${molMatch.formula})**\n• IUPAC: ${molMatch.iupacName}\n• Geometry: ${molMatch.geometry}\n• Molecular Weight: ${molMatch.molecularWeight.value ?? 'N/A'}\n\n${molMatch.description}`,
       equations: [`SMILES: ${molMatch.smiles}`],
       toolSummaries,
       modelUsed: 'offline-local-catalog',
@@ -181,7 +183,7 @@ function buildOfflineReply(
     return {
       id: `a-${Date.now()}`,
       role: 'assistant',
-      content: `**${formMatch.name}**\n${formMatch.explanation}\n\n• **Units:** ${formMatch.units}\n• **Conditions:** ${formMatch.conditions}`,
+      content: `${localAnswerLabel}**${formMatch.name}**\n${formMatch.explanation}\n\n• **Units:** ${formMatch.units}\n• **Conditions:** ${formMatch.conditions}`,
       equations,
       toolSummaries,
       modelUsed: 'offline-local-catalog',
@@ -189,6 +191,39 @@ function buildOfflineReply(
       uncertaintyNote: 'Backend server unreachable — showing verified local Formula Library entry.',
       timestamp: 'Just now',
     };
+  }
+
+  const compoundQuery = message
+    .replace(
+      /^\s*(?:(?:what\s+is|what\s+are|describe|explain|tell\s+me\s+about|properties\s+of|molar\s+mass\s+of|molecular\s+formula\s+of|formula\s+of)\s+)/i,
+      ''
+    )
+    .replace(/[?!.,;:]+$/g, '')
+    .trim();
+  if (compoundQuery) {
+    const compounds = await searchOfflineCompounds(compoundQuery, 'All', 'All', 5);
+    const compound = compounds.find((item) => {
+      const query = compoundQuery.toLowerCase();
+      return (
+        item.name.toLowerCase().includes(query) ||
+        (item.iupac_name?.toLowerCase().includes(query) ?? false) ||
+        item.formula.toLowerCase() === query
+      );
+    });
+    if (compound) {
+      toolSummaries.push(`Offline Compound Database: ${compound.name} (${compound.formula})`);
+      return {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        content: `${localAnswerLabel}**${compound.name} (${compound.formula})**\n• IUPAC: ${compound.iupac_name ?? 'Not listed'}\n• Molecular weight: ${compound.molecular_weight ?? 'Not listed'} g/mol\n• Category: ${compound.category}\n\n${compound.description ?? 'No additional description is available in the local compound database.'}`,
+        equations,
+        toolSummaries,
+        modelUsed: 'offline-compound-database',
+        detectedLanguage: lang,
+        uncertaintyNote: 'Answered from ChemLab local compound data; Gemini was not used.',
+        timestamp: 'Just now',
+      };
+    }
   }
 
   const offlineMsg =
@@ -203,7 +238,7 @@ function buildOfflineReply(
   return {
     id: `a-${Date.now()}`,
     role: 'assistant',
-    content: offlineMsg,
+    content: `${localAnswerLabel}${offlineMsg}`,
     modelUsed: 'offline-fallback',
     detectedLanguage: lang,
     uncertaintyNote: 'Backend unreachable — offline fallback active.',
@@ -219,7 +254,7 @@ export async function sendTutorMessage(params: {
   paperMode: boolean;
 }): Promise<{ backendConversationId?: string; reply: TutorMessageItem }> {
   try {
-    const data = await hybridApiRequest<{
+    const data = await apiRequest<{
       conversation_id?: string;
       message: {
         id: string;
@@ -233,7 +268,7 @@ export async function sendTutorMessage(params: {
       };
     }>('/api/ai/chat', {
       method: 'POST',
-      timeoutMs: 22000,
+      timeoutMs: 4000,
       body: {
         conversation_id: params.conversationId ?? null,
         message: params.message,
@@ -261,7 +296,7 @@ export async function sendTutorMessage(params: {
     };
   } catch {
     return {
-      reply: buildOfflineReply(params.message, params.language, params.paperMode),
+      reply: await buildOfflineReply(params.message, params.language, params.paperMode),
     };
   }
 }

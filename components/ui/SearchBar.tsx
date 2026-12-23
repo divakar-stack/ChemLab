@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useChemLabTheme } from '@/context/ThemeContext';
 
@@ -17,26 +17,29 @@ export function SearchBar({
   onSubmit,
 }: SearchBarProps) {
   const { theme } = useChemLabTheme();
+  const [focused, setFocused] = useState(false);
 
   return (
     <View
       style={[
         styles.container,
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.glassBorder,
-          borderRadius: theme.radius.lg,
+          backgroundColor: theme.colors.backgroundSecondary,
+          borderColor: focused ? theme.colors.primary : theme.colors.glassBorder,
+          borderRadius: theme.radius.md + 2,
         },
       ]}>
       <Ionicons
         name="search-outline"
-        size={19}
-        color={theme.colors.primary}
+        size={17}
+        color={focused ? theme.colors.primary : theme.colors.textSecondary}
         style={styles.icon}
       />
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textMuted}
         returnKeyType="search"
@@ -55,9 +58,22 @@ export function SearchBar({
           accessibilityLabel="Clear search"
           accessibilityRole="button"
           style={styles.clearBtn}>
-          <Ionicons name="close-circle" size={18} color={theme.colors.textMuted} />
+          <Ionicons name="close-circle" size={17} color={theme.colors.textMuted} />
         </Pressable>
-      ) : null}
+      ) : (
+        <View
+          style={[
+            styles.keyHint,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+            },
+          ]}>
+          <Text style={[theme.typography.mono, { fontSize: 10.5, color: theme.colors.textMuted }]}>
+            /
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -66,8 +82,8 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 48,
-    paddingHorizontal: 14,
+    minHeight: 46,
+    paddingHorizontal: 13,
     borderWidth: 1,
   },
   icon: {
@@ -75,10 +91,19 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 9,
   },
   clearBtn: {
     padding: 4,
     marginLeft: 4,
+  },
+  keyHint: {
+    width: 22,
+    height: 22,
+    borderRadius: 5,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 6,
   },
 });

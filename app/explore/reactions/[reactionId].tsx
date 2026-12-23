@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useChemLabTheme } from '@/context/ThemeContext';
-import { getReactionById } from '@/data/reactionsData';
+import { getUnifiedReactionById } from '@/data/reactionLibrary';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Badge } from '@/components/ui/Badge';
@@ -16,7 +16,7 @@ export default function ReactionDetailScreen() {
   const { theme, isBookmarked, toggleBookmark } = useChemLabTheme();
   const router = useRouter();
 
-  const reaction = reactionId ? getReactionById(reactionId) : undefined;
+  const reaction = reactionId ? getUnifiedReactionById(reactionId) : undefined;
 
   if (!reaction) {
     return (
@@ -81,7 +81,20 @@ export default function ReactionDetailScreen() {
 
       {/* Balanced Equation & Overview */}
       <GlassCard accentColor={theme.colors.secondary} style={styles.cardGap}>
-        <Badge label={reaction.type} color={theme.colors.secondary} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <Badge
+            label={reaction.difficulty}
+            color={
+              reaction.difficulty === 'Beginner'
+                ? theme.colors.secondary
+                : reaction.difficulty === 'Intermediate'
+                ? theme.colors.primary
+                : theme.colors.accentAmber
+            }
+            dot
+          />
+          <Badge label={reaction.type} color={theme.colors.secondary} />
+        </View>
         <Text style={[theme.typography.h2, { color: theme.colors.text, marginTop: 8 }]}>
           {reaction.name}
         </Text>
@@ -110,9 +123,20 @@ export default function ReactionDetailScreen() {
 
       {/* 2D Educational Reaction Animation */}
       <GlassCard accentColor={theme.colors.primary} style={styles.cardGap}>
-        <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 10 }]}>
-          Interactive Reaction Animation
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, gap: 8 }}>
+          <Text style={[theme.typography.h3, { color: theme.colors.text }]}>
+            Interactive Reaction Animation
+          </Text>
+          <Badge
+            label={reaction.hasCustomAnimation ? 'Custom Animation' : 'Generic Animation'}
+            color={reaction.hasCustomAnimation ? theme.colors.primary : theme.colors.accentAmber}
+          />
+        </View>
+        {!reaction.hasCustomAnimation ? (
+          <Text style={[theme.typography.caption, { color: theme.colors.textSecondary, marginBottom: 10 }]}>
+            Generated from the balanced reactant and product transformation for this reaction.
+          </Text>
+        ) : null}
         <ReactionAnimator stages={reaction.animationStages} />
       </GlassCard>
 
@@ -180,25 +204,46 @@ export default function ReactionDetailScreen() {
             ))}
           </View>
         </GlassCard>
-      ) : null}
+      ) : (
+        <GlassCard variant="recessed" style={styles.cardGap}>
+          <Badge label="Mechanism Status" color={theme.colors.textMuted} />
+          <Text style={[theme.typography.h3, { color: theme.colors.text, marginTop: 8 }]}>
+            Detailed Mechanism Not Provided
+          </Text>
+          <Text style={[theme.typography.caption, { color: theme.colors.textSecondary, marginTop: 4 }]}>
+            This reaction includes a reactant-to-product stage animation above, without a separate step-by-step electron-pushing mechanism.
+          </Text>
+        </GlassCard>
+      )}
 
       {/* Applications, Examples & References */}
       <GlassCard style={styles.cardGap}>
-        <Text style={[theme.typography.h3, { color: theme.colors.text }]}>
-          Applications & Real-World Examples
-        </Text>
-        {reaction.applications.map((a) => (
-          <Text key={a} style={[theme.typography.caption, { color: theme.colors.textSecondary, marginTop: 4 }]}>
-            • {a}
-          </Text>
-        ))}
-        {reaction.realWorldExamples.map((ex) => (
-          <Text key={ex} style={[theme.typography.caption, { color: theme.colors.secondary, marginTop: 4 }]}>
-            ◦ {ex}
-          </Text>
-        ))}
+        {reaction.applications.length > 0 || reaction.realWorldExamples.length > 0 ? (
+          <>
+            <Text style={[theme.typography.h3, { color: theme.colors.text }]}>
+              Applications & Real-World Examples
+            </Text>
+            {reaction.applications.map((a) => (
+              <Text key={a} style={[theme.typography.caption, { color: theme.colors.textSecondary, marginTop: 4 }]}>
+                • {a}
+              </Text>
+            ))}
+            {reaction.realWorldExamples.map((ex) => (
+              <Text key={ex} style={[theme.typography.caption, { color: theme.colors.secondary, marginTop: 4 }]}>
+                ◦ {ex}
+              </Text>
+            ))}
+          </>
+        ) : null}
 
-        <Text style={[theme.typography.h3, { color: theme.colors.text, marginTop: 12 }]}>
+        <Text
+          style={[
+            theme.typography.h3,
+            {
+              color: theme.colors.text,
+              marginTop: reaction.applications.length > 0 || reaction.realWorldExamples.length > 0 ? 12 : 0,
+            },
+          ]}>
           Scientific References
         </Text>
         {reaction.references.map((ref) => (

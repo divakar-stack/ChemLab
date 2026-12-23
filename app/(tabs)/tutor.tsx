@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Linking,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -14,238 +12,360 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import * as Speech from 'expo-speech';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useChemLabTheme } from '@/context/ThemeContext';
 import {
-  SUGGESTED_QUESTIONS,
-  TutorConversation,
-  TutorLanguage,
-  TutorMessageItem,
-  WELCOME_MESSAGE,
-  deleteBackendConversation,
-  loadLocalConversations,
-  renameBackendConversation,
-  saveLocalConversations,
-  sendTutorMessage,
-} from '@/services/aiTutorService';
+  askChemAI,
+  checkBackendHealth,
+  ChemAIHistoryMessage,
+  ChemAIMode,
+  getMechanismSteps,
+  isBackendUrlConfigured,
+  MechanismStep,
+  sanitizeChemAIText,
+} from '@/services/geminiService';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Badge } from '@/components/ui/Badge';
-import { EmptyState } from '@/components/ui/StateViews';
 
-const LANGUAGES: { id: TutorLanguage; label: string }[] = [
-  { id: 'auto', label: 'Auto' },
-  { id: 'english', label: 'English' },
-  { id: 'tamil', label: 'தமிழ்' },
-  { id: 'tanglish', label: 'Tanglish' },
+interface TutorModeOption {
+  id: ChemAIMode;
+  label: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  placeholder: string;
+  prompts: string[];
+}
+
+const TUTOR_MODES: TutorModeOption[] = [
+  {
+    id: 'tutor',
+    label: 'Ask Doubt',
+    icon: 'chatbubble-ellipses-outline',
+    placeholder: 'Ask any chemistry question or balance an equation...',
+    prompts: [
+      'Explain SN1 vs SN2 simply',
+      'Balance: Fe + O₂ → Fe₂O₃',
+      "What is Le Chatelier's principle?",
+    ],
+  },
+  {
+    id: 'mechanism',
+    label: 'Mechanism',
+    icon: 'git-branch-outline',
+    placeholder: 'Enter reaction name (e.g. Aldol Condensation)...',
+    prompts: [
+      'SN2 reaction of CH₃Br with OH⁻',
+      'Aldol condensation of acetaldehyde',
+      'Friedel-Crafts acylation of benzene',
+    ],
+  },
+  {
+    id: 'mistake-analyzer',
+    label: 'Lab Mistake',
+    icon: 'alert-circle-outline',
+    placeholder: 'Describe what went wrong in your experiment...',
+    prompts: [
+      'Why did my titration turn dark pink?',
+      'Why is my recrystallization yield low?',
+      'Why did my pH meter reading drift?',
+    ],
+  },
+  {
+    id: 'lab-report',
+    label: 'Lab Report',
+    icon: 'document-text-outline',
+    placeholder: 'Paste your lab readings to format a report...',
+    prompts: [
+      'Titration: 25 mL 0.1M HCl vs 24.8 mL NaOH',
+      'Exothermic Mg + HCl temperature rise 24°C to 38°C',
+      'Pb(NO₃)₂ + 2KI yellow PbI₂ precipitate',
+    ],
+  },
 ];
+
+interface ChatEntry {
+  id: string;
+  role: 'user' | 'assistant';
+  mode: ChemAIMode;
+  text: string;
+  mechanismSteps?: MechanismStep[];
+  isFallback?: boolean;
+  model?: string;
+  error?: string;
+  detectedLanguage?: 'english' | 'tamil' | 'tanglish';
+  timestamp: string;
+}
+
+const INITIAL_GREETING: ChatEntry = {
+  id: 'welcome-1',
+  role: 'assistant',
+  mode: 'tutor',
+  text: 'Welcome to ChemLab AI Hub. Choose a mode above — Ask Doubt, Mechanism, Lab Mistake, or Lab Report — or tap any quick prompt below to start.',
+  timestamp: 'Ready',
+};
+
+function isEquationLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed) return false;
+  return (
+    trimmed.includes('→') ||
+    trimmed.includes('->') ||
+    trimmed.includes('⇌') ||
+    trimmed.includes('=>') ||
+    /^[A-Z0-9][A-Za-z0-9₀-₉⁺⁻()\s+]+=\s*[A-Za-z0-9₀-₉⁺⁻()\s+]+$/.test(trimmed)
+  );
+}
 
 export default function TutorScreen() {
   const { theme } = useChemLabTheme();
   const insets = useSafeAreaInsets();
-  const { topic } = useLocalSearchParams<{ topic?: string }>();
+  const { topic, prompt: promptParam } = useLocalSearchParams<{
+    topic?: string;
+    prompt?: string;
+  }>();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
-  const [sessions, setSessions] = useState<TutorConversation[]>([]);
-  const [activeSessionId, setActiveSessionId] = useState<string>('session-default');
+  const [activeMode, setActiveMode] = useState<ChemAIMode>('tutor');
+  const [messages, setMessages] = useState<ChatEntry[]>([INITIAL_GREETING]);
   const [inputText, setInputText] = useState('');
-  const [language, setLanguage] = useState<TutorLanguage>('auto');
-  const [enableGrounding, setEnableGrounding] = useState(true);
-  const [paperMode, setPaperMode] = useState(false);
-
   const [sending, setSending] = useState(false);
+  const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [historyVisible, setHistoryVisible] = useState(false);
-  const [renamingId, setRenamingId] = useState<string | null>(null);
-  const [renameDraft, setRenameDraft] = useState('');
-  const [voiceNotice, setVoiceNotice] = useState(false);
+  const sendingRef = useRef(false);
 
   useEffect(() => {
-    loadLocalConversations().then((loaded) => {
-      setSessions(loaded);
-      if (loaded[0]) setActiveSessionId(loaded[0].id);
+    const incoming = (typeof topic === 'string' && topic.trim()) ||
+      (typeof promptParam === 'string' && promptParam.trim());
+    if (incoming) {
+      setInputText(incoming);
+    }
+  }, [topic, promptParam]);
+
+  useEffect(() => {
+    let mounted = true;
+    checkBackendHealth().then((ok) => {
+      if (mounted) setBackendOnline(ok);
     });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (typeof topic === 'string' && topic.trim().length > 0) {
-      setInputText(topic.trim());
-    }
-  }, [topic]);
-
-  const activeSession =
-    sessions.find((s) => s.id === activeSessionId) ??
-    sessions[0] ?? {
-      id: 'session-default',
-      title: 'General Chemistry Session',
-      preview: '',
-      updatedAt: 'Just now',
-      messages: [WELCOME_MESSAGE],
+    return () => {
+      Speech.stop();
     };
+  }, []);
 
-  const updateAndPersist = (updater: (prev: TutorConversation[]) => TutorConversation[]) => {
-    setSessions((prev) => {
-      const next = updater(prev);
-      saveLocalConversations(next);
-      return next;
-    });
+  const currentModeConfig =
+    TUTOR_MODES.find((m) => m.id === activeMode) ?? TUTOR_MODES[0];
+
+  const scrollToBottom = () => {
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 90);
   };
 
   const handleSend = async (overrideText?: string) => {
-    const text = (overrideText ?? inputText).trim();
-    if (!text || sending) return;
+    const prompt = (overrideText ?? inputText).trim();
+    if (!prompt || sendingRef.current) return;
+    sendingRef.current = true;
+    const history: ChemAIHistoryMessage[] = messages
+      .filter((entry) => entry.id !== INITIAL_GREETING.id)
+      .slice(-6)
+      .map((entry) => ({
+        role: entry.role,
+        content: entry.text.slice(-4000),
+      }));
 
-    const userMsg: TutorMessageItem = {
+    const nowLabel = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const userMsg: ChatEntry = {
       id: `u-${Date.now()}`,
       role: 'user',
-      content: text,
-      timestamp: 'Just now',
+      mode: activeMode,
+      text: prompt,
+      timestamp: nowLabel,
     };
 
-    const targetId = activeSession.id;
-    const backendCid = activeSession.backendId;
-
-    updateAndPersist((prev) =>
-      prev.map((s) =>
-        s.id === targetId
-          ? {
-              ...s,
-              title: s.messages.length <= 1 ? text.slice(0, 42) : s.title,
-              preview: text,
-              updatedAt: 'Just now',
-              messages: [...s.messages, userMsg],
-            }
-          : s
-      )
-    );
+    setMessages((prev) => [...prev, userMsg]);
     if (!overrideText) setInputText('');
-
     setSending(true);
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+    scrollToBottom();
 
-    const res = await sendTutorMessage({
-      conversationId: backendCid,
-      message: text,
-      language,
-      enableGrounding,
-      paperMode,
-    });
-
-    updateAndPersist((prev) =>
-      prev.map((s) =>
-        s.id === targetId
-          ? {
-              ...s,
-              backendId: res.backendConversationId ?? s.backendId,
-              messages: [...s.messages, res.reply],
-            }
-          : s
-      )
-    );
-    setSending(false);
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
-  };
-
-  const handleRetry = (assistantIndex: number) => {
-    const prevUser = [...activeSession.messages]
-      .slice(0, assistantIndex)
-      .reverse()
-      .find((m) => m.role === 'user');
-    if (prevUser) {
-      handleSend(prevUser.content);
-    }
-  };
-
-  const handleCopy = async (msg: TutorMessageItem) => {
-    await Clipboard.setStringAsync(msg.content);
-    setCopiedId(msg.id);
-    setTimeout(() => setCopiedId((curr) => (curr === msg.id ? null : curr)), 1800);
-  };
-
-  const startNewChat = () => {
-    const newSession: TutorConversation = {
-      id: `session-${Date.now()}`,
-      title: 'New Chemistry Session',
-      preview: 'Ask a chemistry question',
-      updatedAt: 'Just now',
-      messages: [WELCOME_MESSAGE],
-    };
-    updateAndPersist((prev) => [newSession, ...prev]);
-    setActiveSessionId(newSession.id);
-    setHistoryVisible(false);
-  };
-
-  const clearCurrentChat = () => {
-    updateAndPersist((prev) =>
-      prev.map((s) =>
-        s.id === activeSession.id
-          ? { ...s, messages: [], preview: 'Cleared conversation' }
-          : s
-      )
-    );
-  };
-
-  const commitRename = (session: TutorConversation) => {
-    const trimmed = renameDraft.trim();
-    if (trimmed) {
-      updateAndPersist((prev) =>
-        prev.map((s) => (s.id === session.id ? { ...s, title: trimmed } : s))
-      );
-      if (session.backendId) {
-        renameBackendConversation(session.backendId, trimmed);
-      }
-    }
-    setRenamingId(null);
-    setRenameDraft('');
-  };
-
-  const removeConversation = (session: TutorConversation) => {
-    if (session.backendId) {
-      deleteBackendConversation(session.backendId);
-    }
-    updateAndPersist((prev) => {
-      const remaining = prev.filter((s) => s.id !== session.id);
-      if (remaining.length === 0) {
-        const fresh: TutorConversation = {
-          id: `session-${Date.now()}`,
-          title: 'General Chemistry Session',
-          preview: 'Ask a chemistry question',
-          updatedAt: 'Just now',
-          messages: [WELCOME_MESSAGE],
+    try {
+      if (activeMode === 'mechanism') {
+        const mech = await getMechanismSteps(prompt, history);
+        const aiMsg: ChatEntry = {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          mode: 'mechanism',
+          text: mech.summary,
+          mechanismSteps: mech.steps,
+          isFallback: mech.isFallback,
+          model: mech.model ?? (mech.isFallback ? 'offline-fallback' : 'gemini'),
+          error: mech.error,
+          detectedLanguage: mech.detectedLanguage,
+          timestamp: nowLabel,
         };
-        setActiveSessionId(fresh.id);
-        return [fresh];
+        setMessages((prev) => [...prev, aiMsg]);
+      } else {
+        const res = await askChemAI(prompt, activeMode, history);
+        const aiMsg: ChatEntry = {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          mode: activeMode,
+          text: res.text,
+          isFallback: res.isFallback,
+          model: res.model,
+          error: res.error,
+          detectedLanguage: res.detectedLanguage,
+          timestamp: nowLabel,
+        };
+        setMessages((prev) => [...prev, aiMsg]);
       }
-      if (session.id === activeSession.id) {
-        setActiveSessionId(remaining[0].id);
-      }
-      return remaining;
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          mode: activeMode,
+          text: 'Could not complete the chemistry request.',
+          error: error instanceof Error ? error.message : 'Please check your connection and try again.',
+          isFallback: true,
+          timestamp: nowLabel,
+        },
+      ]);
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+      scrollToBottom();
+    }
+  };
+
+  const handleToggleSpeak = (entry: ChatEntry) => {
+    if (speakingId === entry.id) {
+      Speech.stop();
+      setSpeakingId(null);
+      return;
+    }
+
+    Speech.stop();
+    const stepText = entry.mechanismSteps
+      ? entry.mechanismSteps
+          .map((s) => `Step ${s.stepNumber}: ${s.title}. ${s.explanation}`)
+          .join(' ')
+      : '';
+    const spoken = `${entry.text} ${stepText}`.replace(/[*`#]/g, '').trim();
+    if (!spoken) return;
+
+    setSpeakingId(entry.id);
+    Speech.speak(spoken, {
+      language: entry.detectedLanguage === 'tamil' || entry.detectedLanguage === 'tanglish'
+        ? 'ta-IN'
+        : 'en-US',
+      rate: 0.98,
+      onDone: () => setSpeakingId((curr) => (curr === entry.id ? null : curr)),
+      onStopped: () => setSpeakingId((curr) => (curr === entry.id ? null : curr)),
+      onError: () => setSpeakingId((curr) => (curr === entry.id ? null : curr)),
     });
   };
 
-  const renderFormattedContent = (text: string, isUser: boolean) => {
-    const baseColor = isUser ? '#04111E' : theme.colors.text;
-    const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const handleCopy = async (entry: ChatEntry) => {
+    const stepsText = entry.mechanismSteps
+      ? '\n\n' +
+        entry.mechanismSteps
+          .map(
+            (s) =>
+              `Step ${s.stepNumber}: ${s.title}\nElectron Flow: ${s.electronFlow}\nSpecies: ${s.intermediateOrState}\n${s.explanation}`
+          )
+          .join('\n\n')
+      : '';
+    await Clipboard.setStringAsync(`${entry.text}${stepsText}`);
+    setCopiedId(entry.id);
+    setTimeout(() => setCopiedId((curr) => (curr === entry.id ? null : curr)), 1600);
+  };
+
+  const handleClearChat = () => {
+    Speech.stop();
+    setSpeakingId(null);
+    setMessages([INITIAL_GREETING]);
+  };
+
+  const renderMessageText = (text: string, isUser: boolean) => {
+    const baseColor = isUser ? '#04121F' : theme.colors.text;
+    const displayText = isUser ? text : sanitizeChemAIText(text);
+    const lines = displayText.split('\n');
+
     return (
-      <Text style={[theme.typography.body, { color: baseColor }]}>
-        {parts.map((part, idx) => {
-          if (part.startsWith('**') && part.endsWith('**')) {
+      <View style={{ gap: 4 }}>
+        {lines.map((line, lineIdx) => {
+          if (isEquationLine(line) && !isUser) {
             return (
-              <Text key={idx} style={{ fontWeight: '700', color: baseColor }}>
-                {part.slice(2, -2)}
-              </Text>
+              <View
+                key={lineIdx}
+                style={[
+                  styles.equationBox,
+                  {
+                    backgroundColor: theme.colors.backgroundSecondary,
+                    borderColor: theme.colors.glassBorder,
+                  },
+                ]}>
+                <Text
+                  style={{
+                    color: theme.colors.primary,
+                    fontFamily: 'SpaceMono',
+                    fontSize: 13,
+                    fontWeight: '700',
+                  }}>
+                  {line}
+                </Text>
+              </View>
             );
           }
-          return <Text key={idx}>{part}</Text>;
+
+          const parts = line.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+          return (
+            <Text key={lineIdx} style={[theme.typography.body, { color: baseColor }]}>
+              {parts.map((part, idx) => {
+                if (part.startsWith('**') && part.endsWith('**')) {
+                  return (
+                    <Text key={idx} style={{ fontWeight: '700', color: baseColor }}>
+                      {part.slice(2, -2)}
+                    </Text>
+                  );
+                }
+                if (part.startsWith('`') && part.endsWith('`')) {
+                  return (
+                    <Text
+                      key={idx}
+                      style={{
+                        fontFamily: 'SpaceMono',
+                        fontSize: 13,
+                        color: isUser ? '#04121F' : theme.colors.primary,
+                        fontWeight: '700',
+                      }}>
+                      {part.slice(1, -1)}
+                    </Text>
+                  );
+                }
+                return <Text key={idx}>{part}</Text>;
+              })}
+            </Text>
+          );
         })}
-      </Text>
+      </View>
     );
   };
 
   const tabBarClearance = Math.max(insets.bottom, 8) + 64;
-  const suggestedList = SUGGESTED_QUESTIONS[language] ?? SUGGESTED_QUESTIONS.auto;
+  const backendUrlConfigured = isBackendUrlConfigured();
 
   return (
     <ScreenContainer scrollable={false} contentStyle={{ paddingBottom: tabBarClearance }}>
@@ -253,7 +373,7 @@ export default function TutorScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 20 : 0}>
-        {/* Top Bar */}
+        {/* Header */}
         <View style={styles.header}>
           <View style={styles.titleWrap}>
             <View style={[styles.aiBadge, { backgroundColor: theme.colors.primarySoft }]}>
@@ -261,477 +381,329 @@ export default function TutorScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[theme.typography.h2, { color: theme.colors.text }]} numberOfLines={1}>
-                AI Tutor
+                ChemLab AI Hub
               </Text>
-              <Text style={[theme.typography.label, { color: theme.colors.textSecondary }]} numberOfLines={1}>
-                {activeSession.title}
+              <Text
+                style={[theme.typography.label, { color: theme.colors.textSecondary }]}
+                numberOfLines={1}>
+                {backendOnline === true
+                  ? 'Live Gemini AI Connected'
+                  : backendUrlConfigured
+                    ? backendOnline === false
+                      ? 'Backend unreachable · Local answers active'
+                      : 'Checking AI server...'
+                    : 'Local answers available'}{' '}
+                · {currentModeConfig.label}
               </Text>
             </View>
           </View>
 
-          <View style={styles.headerActions}>
-            <Pressable
-              onPress={startNewChat}
-              accessibilityRole="button"
-              accessibilityLabel="New chat"
-              style={[
-                styles.iconOnlyBtn,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder },
-              ]}>
-              <Ionicons name="add" size={20} color={theme.colors.primary} />
-            </Pressable>
-            <Pressable
-              onPress={() => setHistoryVisible(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Conversation history"
-              style={[
-                styles.iconOnlyBtn,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder },
-              ]}>
-              <Ionicons name="time-outline" size={18} color={theme.colors.text} />
-            </Pressable>
-            <Pressable
-              onPress={clearCurrentChat}
-              accessibilityRole="button"
-              accessibilityLabel="Clear chat"
-              style={[
-                styles.iconOnlyBtn,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder },
-              ]}>
-              <Ionicons name="trash-outline" size={18} color={theme.colors.textSecondary} />
-            </Pressable>
-          </View>
+          <Pressable
+            onPress={handleClearChat}
+            accessibilityRole="button"
+            accessibilityLabel="Clear chat"
+            style={[
+              styles.clearBtn,
+              {
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.glassBorder,
+              },
+            ]}>
+            <Ionicons name="trash-outline" size={15} color={theme.colors.primary} />
+            <Text style={[theme.typography.caption, { color: theme.colors.primary, fontWeight: '700' }]}>
+              Clear Chat
+            </Text>
+          </Pressable>
         </View>
 
-        {/* Language, Grounding & Paper Mode Controls */}
+        {/* Top Mode Switcher Pills */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.controlsScroll}
-          style={{ flexGrow: 0, marginBottom: 8 }}>
-          {LANGUAGES.map((lang) => {
-            const active = language === lang.id;
+          contentContainerStyle={styles.modeScroll}
+          style={styles.modeStrip}>
+          {TUTOR_MODES.map((m) => {
+            const active = activeMode === m.id;
             return (
               <Pressable
-                key={lang.id}
-                onPress={() => setLanguage(lang.id)}
+                key={m.id}
+                onPress={() => setActiveMode(m.id)}
                 style={[
-                  styles.miniChip,
+                  styles.modePill,
                   {
-                    backgroundColor: active ? theme.colors.primarySoft : theme.colors.surface,
+                    backgroundColor: active ? theme.colors.primary : theme.colors.surface,
                     borderColor: active ? theme.colors.primary : theme.colors.border,
                   },
                 ]}>
+                <Ionicons
+                  name={m.icon}
+                  size={15}
+                  color={active ? '#04121F' : theme.colors.textSecondary}
+                />
                 <Text
                   style={[
-                    theme.typography.label,
-                    { color: active ? theme.colors.primary : theme.colors.textSecondary },
+                    theme.typography.caption,
+                    {
+                      color: active ? '#04121F' : theme.colors.text,
+                      fontWeight: '700',
+                    },
                   ]}>
-                  {lang.label}
+                  {m.label}
                 </Text>
               </Pressable>
             );
           })}
-
-          <Pressable
-            onPress={() => setEnableGrounding((g) => !g)}
-            style={[
-              styles.miniChip,
-              {
-                backgroundColor: enableGrounding ? theme.colors.secondarySoft : theme.colors.surface,
-                borderColor: enableGrounding ? theme.colors.secondary : theme.colors.border,
-              },
-            ]}>
-            <Ionicons
-              name="globe-outline"
-              size={13}
-              color={enableGrounding ? theme.colors.secondary : theme.colors.textMuted}
-            />
-            <Text
-              style={[
-                theme.typography.label,
-                { color: enableGrounding ? theme.colors.secondary : theme.colors.textSecondary },
-              ]}>
-              Search {enableGrounding ? 'ON' : 'OFF'}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setPaperMode((p) => !p)}
-            style={[
-              styles.miniChip,
-              {
-                backgroundColor: paperMode ? `${theme.colors.accentViolet}22` : theme.colors.surface,
-                borderColor: paperMode ? theme.colors.accentViolet : theme.colors.border,
-              },
-            ]}>
-            <Ionicons
-              name="document-text-outline"
-              size={13}
-              color={paperMode ? theme.colors.accentViolet : theme.colors.textMuted}
-            />
-            <Text
-              style={[
-                theme.typography.label,
-                { color: paperMode ? theme.colors.accentViolet : theme.colors.textSecondary },
-              ]}>
-              Paper Assistant
-            </Text>
-          </Pressable>
         </ScrollView>
 
-        {voiceNotice ? (
-          <View
-            style={[
-              styles.noticeBanner,
-              { backgroundColor: theme.colors.primarySoft, borderColor: theme.colors.primary },
-            ]}>
-            <Ionicons name="mic-outline" size={16} color={theme.colors.primary} />
-            <Text style={[theme.typography.caption, { color: theme.colors.text, flex: 1 }]}>
-              Voice input UI placeholder — speech-to-text will be added in a future update.
-            </Text>
-            <Pressable onPress={() => setVoiceNotice(false)} hitSlop={8}>
-              <Ionicons name="close" size={16} color={theme.colors.textSecondary} />
-            </Pressable>
-          </View>
-        ) : null}
-
-        {/* Chat Stream */}
-        <ScrollView
-          ref={scrollRef}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.chatList}>
-          {activeSession.messages.length === 0 ? (
-            <EmptyState
-              title="Conversation cleared"
-              message="Ask any chemistry question in English, Tamil, or Tanglish."
-              actionLabel="Restore Welcome"
-              onAction={() =>
-                updateAndPersist((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSession.id ? { ...s, messages: [WELCOME_MESSAGE] } : s
-                  )
-                )
-              }
-            />
-          ) : (
-            activeSession.messages.map((msg, idx) => {
-              const isUser = msg.role === 'user';
-              return (
-                <View
-                  key={msg.id}
-                  style={[styles.msgRow, isUser ? styles.msgRowUser : styles.msgRowAssistant]}>
-                  <View
-                    style={[
-                      styles.bubble,
-                      isUser
-                        ? { backgroundColor: theme.colors.primary, borderBottomRightRadius: 4 }
-                        : {
-                            backgroundColor: theme.colors.surface,
-                            borderColor: theme.colors.glassBorder,
-                            borderWidth: 1,
-                            borderBottomLeftRadius: 4,
-                          },
-                    ]}>
-                    {renderFormattedContent(msg.content, isUser)}
-
-                    {/* Equations */}
-                    {msg.equations && msg.equations.length > 0 ? (
-                      <View
-                        style={[
-                          styles.eqBox,
-                          {
-                            backgroundColor: theme.colors.backgroundSecondary,
-                            borderColor: theme.colors.glassBorder,
-                          },
-                        ]}>
-                        <Text style={[theme.typography.label, { color: theme.colors.primary, marginBottom: 4 }]}>
-                          EQUATIONS & FORMULAS
-                        </Text>
-                        {msg.equations.map((eq) => (
-                          <Text
-                            key={eq}
-                            style={{
-                              color: theme.colors.text,
-                              fontFamily: 'SpaceMono',
-                              fontSize: 13,
-                              fontWeight: '600',
-                              marginBottom: 2,
-                            }}>
-                            {eq}
-                          </Text>
-                        ))}
-                      </View>
-                    ) : null}
-
-                    {/* Deterministic Tool Summaries */}
-                    {msg.toolSummaries && msg.toolSummaries.length > 0 ? (
-                      <View style={styles.toolsWrap}>
-                        {msg.toolSummaries.map((ts) => (
-                          <Badge key={ts} label={ts} color={theme.colors.secondary} />
-                        ))}
-                      </View>
-                    ) : null}
-
-                    {/* Grounded Source Cards */}
-                    {msg.sources && msg.sources.length > 0 ? (
-                      <View style={styles.sourcesWrap}>
-                        <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
-                          SOURCES
-                        </Text>
-                        {msg.sources.map((src) => (
-                          <Pressable
-                            key={src.url}
-                            onPress={() => Linking.openURL(src.url).catch(() => {})}
-                            style={[
-                              styles.sourceCard,
-                              {
-                                backgroundColor: theme.colors.backgroundSecondary,
-                                borderColor: theme.colors.border,
-                              },
-                            ]}>
-                            <Ionicons name="link-outline" size={14} color={theme.colors.primary} />
-                            <Text
-                              numberOfLines={1}
-                              style={[theme.typography.caption, { color: theme.colors.primary, flex: 1 }]}>
-                              {src.title}
-                            </Text>
-                          </Pressable>
-                        ))}
-                      </View>
-                    ) : null}
-
-                    {msg.uncertaintyNote ? (
-                      <Text style={[theme.typography.label, { color: theme.colors.warning, marginTop: 6 }]}>
-                        {msg.uncertaintyNote}
-                      </Text>
-                    ) : null}
-
-                    {/* Footer: Copy / Retry / Timestamp */}
-                    <View style={styles.msgFooter}>
-                      <Text
-                        style={[
-                          theme.typography.label,
-                          { color: isUser ? 'rgba(4,17,30,0.68)' : theme.colors.textMuted },
-                        ]}>
-                        {msg.modelUsed ? `${msg.modelUsed} · ` : ''}
-                        {msg.timestamp}
-                      </Text>
-                      {!isUser ? (
-                        <View style={styles.msgActions}>
-                          <Pressable
-                            onPress={() => handleCopy(msg)}
-                            hitSlop={8}
-                            style={styles.msgActionBtn}>
-                            <Ionicons
-                              name={copiedId === msg.id ? 'checkmark' : 'copy-outline'}
-                              size={14}
-                              color={theme.colors.textSecondary}
-                            />
-                            <Text style={[theme.typography.label, { color: theme.colors.textSecondary }]}>
-                              {copiedId === msg.id ? 'Copied' : 'Copy'}
-                            </Text>
-                          </Pressable>
-                          {idx > 0 ? (
-                            <Pressable
-                              onPress={() => handleRetry(idx)}
-                              hitSlop={8}
-                              style={styles.msgActionBtn}>
-                              <Ionicons name="refresh" size={14} color={theme.colors.textSecondary} />
-                              <Text style={[theme.typography.label, { color: theme.colors.textSecondary }]}>
-                                Retry
-                              </Text>
-                            </Pressable>
-                          ) : null}
-                        </View>
-                      ) : null}
-                    </View>
-                  </View>
-                </View>
-              );
-            })
-          )}
-
-          {sending ? (
-            <View style={[styles.loadingBubble, { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder }]}>
-              <ActivityIndicator size="small" color={theme.colors.primary} />
-              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
-                Thinking & verifying chemistry tools...
-              </Text>
-            </View>
-          ) : null}
-        </ScrollView>
-
-        {/* Suggested Questions */}
+        {/* 1-Tap Quick Prompt Chips */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.suggestionsScroll}
-          style={{ flexGrow: 0, marginBottom: 8 }}>
-          {suggestedList.map((q) => (
+          contentContainerStyle={styles.quickScroll}
+          style={styles.quickStrip}>
+          {currentModeConfig.prompts.map((q) => (
             <Pressable
               key={q}
               onPress={() => handleSend(q)}
+              disabled={sending}
               style={[
-                styles.suggestionChip,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder },
+                styles.quickChip,
+                {
+                  backgroundColor: theme.colors.primarySoft,
+                  borderColor: 'rgba(6, 182, 212, 0.35)',
+                  opacity: sending ? 0.5 : 1,
+                },
               ]}>
-              <Ionicons name="sparkles-outline" size={13} color={theme.colors.primary} />
-              <Text numberOfLines={1} style={[theme.typography.caption, { color: theme.colors.text }]}>
+              <Ionicons name="flash-outline" size={13} color={theme.colors.primary} />
+              <Text
+                style={[theme.typography.caption, { color: theme.colors.primary, fontWeight: '600' }]}>
                 {q}
               </Text>
             </Pressable>
           ))}
         </ScrollView>
 
+        {/* Chat Messages */}
+        <ScrollView
+          ref={scrollRef}
+          style={styles.chatScroll}
+          contentContainerStyle={styles.chatContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          onContentSizeChange={() => {
+            if (sendingRef.current) scrollRef.current?.scrollToEnd({ animated: true });
+          }}>
+          {messages.map((msg) => {
+            const isUser = msg.role === 'user';
+            const isSpeaking = speakingId === msg.id;
+
+            return (
+              <View
+                key={msg.id}
+                style={[
+                  styles.msgRow,
+                  { justifyContent: isUser ? 'flex-end' : 'flex-start' },
+                ]}>
+                <View
+                  style={[
+                    styles.bubble,
+                    {
+                      backgroundColor: isUser
+                        ? theme.colors.primary
+                        : theme.colors.surface,
+                      borderColor: isUser
+                        ? theme.colors.primary
+                        : theme.colors.glassBorder,
+                    },
+                  ]}>
+                  {!isUser ? (
+                    <View style={styles.bubbleMeta}>
+                      <Badge
+                        label={
+                          TUTOR_MODES.find((m) => m.id === msg.mode)?.label ?? 'AI'
+                        }
+                        color={theme.colors.primary}
+                      />
+                      {msg.isFallback ? (
+                        <Badge label="Local ChemLab" color={theme.colors.accentAmber} />
+                      ) : (
+                        <Badge label="Gemini" color={theme.colors.success} />
+                      )}
+                      <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
+                        {msg.timestamp}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  {renderMessageText(msg.text, isUser)}
+                  {!isUser && msg.error ? (
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.accentAmber, lineHeight: 18 },
+                      ]}>
+                      {msg.error}
+                    </Text>
+                  ) : null}
+
+                  {/* Structured Mechanism Step Cards */}
+                  {!isUser && msg.mechanismSteps && msg.mechanismSteps.length > 0 ? (
+                    <View style={styles.mechList}>
+                      {msg.mechanismSteps.map((step) => (
+                        <GlassCard
+                          key={step.stepNumber}
+                          accentColor={theme.colors.primary}
+                          style={styles.mechCard}>
+                          <View style={styles.mechTop}>
+                            <Badge
+                              label={`Step ${step.stepNumber}`}
+                              color={theme.colors.primary}
+                            />
+                            <Text
+                              style={[
+                                theme.typography.caption,
+                                { color: theme.colors.text, fontWeight: '700', flex: 1 },
+                              ]}>
+                              {step.title}
+                            </Text>
+                          </View>
+                          <Text
+                            style={{
+                              color: theme.colors.primary,
+                              fontFamily: 'SpaceMono',
+                              fontSize: 12,
+                              marginTop: 6,
+                            }}>
+                            {step.electronFlow}
+                          </Text>
+                          <Text
+                            style={[
+                              theme.typography.caption,
+                              { color: theme.colors.secondary, fontWeight: '600', marginTop: 4 },
+                            ]}>
+                            Key Species: {step.intermediateOrState}
+                          </Text>
+                          <Text
+                            style={[
+                              theme.typography.caption,
+                              { color: theme.colors.textSecondary, marginTop: 4, lineHeight: 18 },
+                            ]}>
+                            {step.explanation}
+                          </Text>
+                        </GlassCard>
+                      ))}
+                    </View>
+                  ) : null}
+
+                  {/* Assistant Action Bar: Voice Playback + Copy */}
+                  {!isUser ? (
+                    <View style={styles.bubbleActions}>
+                      <Pressable
+                        onPress={() => handleToggleSpeak(msg)}
+                        style={[
+                          styles.actionBtn,
+                          {
+                            backgroundColor: isSpeaking
+                              ? theme.colors.primarySoft
+                              : theme.colors.backgroundSecondary,
+                            borderColor: isSpeaking
+                              ? theme.colors.primary
+                              : theme.colors.border,
+                          },
+                        ]}>
+                        <Ionicons
+                          name={isSpeaking ? 'stop-circle-outline' : 'volume-high-outline'}
+                          size={15}
+                          color={theme.colors.primary}
+                        />
+                        <Text
+                          style={[
+                            theme.typography.label,
+                            { color: theme.colors.primary, fontWeight: '700' },
+                          ]}>
+                          {isSpeaking ? 'Stop' : 'Listen'}
+                        </Text>
+                      </Pressable>
+
+                      <Pressable
+                        onPress={() => handleCopy(msg)}
+                        style={[
+                          styles.actionBtn,
+                          {
+                            backgroundColor: theme.colors.backgroundSecondary,
+                            borderColor: theme.colors.border,
+                          },
+                        ]}>
+                        <Ionicons
+                          name={copiedId === msg.id ? 'checkmark-outline' : 'copy-outline'}
+                          size={14}
+                          color={theme.colors.textSecondary}
+                        />
+                        <Text
+                          style={[
+                            theme.typography.label,
+                            { color: theme.colors.textSecondary },
+                          ]}>
+                          {copiedId === msg.id ? 'Copied' : 'Copy'}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            );
+          })}
+
+          {sending ? (
+            <View style={[styles.loadingRow, { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder }]}>
+              <ActivityIndicator size="small" color={theme.colors.primary} />
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+                Preparing your chemistry answer...
+              </Text>
+            </View>
+          ) : null}
+        </ScrollView>
+
         {/* Input Bar */}
         <View
           style={[
-            styles.inputBar,
-            { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder },
+            styles.inputWrap,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.glassBorder,
+            },
           ]}>
-          <Pressable
-            onPress={() => setVoiceNotice((v) => !v)}
-            accessibilityLabel="Voice input placeholder"
-            style={[styles.micBtn, { backgroundColor: theme.colors.backgroundSecondary }]}>
-            <Ionicons name="mic-outline" size={20} color={theme.colors.secondary} />
-          </Pressable>
-
           <TextInput
             value={inputText}
             onChangeText={setInputText}
-            placeholder={
-              paperMode
-                ? 'Paste paper abstract or methodology...'
-                : 'Ask in English, தமிழ், or Tanglish...'
-            }
+            placeholder={currentModeConfig.placeholder}
             placeholderTextColor={theme.colors.textMuted}
             multiline
-            maxLength={2000}
-            style={[styles.textInput, theme.typography.body, { color: theme.colors.text }]}
+            maxLength={600}
+            style={[styles.input, { color: theme.colors.text }]}
           />
-
           <Pressable
             onPress={() => handleSend()}
-            disabled={inputText.trim().length === 0 || sending}
+            disabled={!inputText.trim() || sending}
             accessibilityLabel="Send message"
             style={[
               styles.sendBtn,
               {
                 backgroundColor:
-                  inputText.trim().length > 0 && !sending
+                  inputText.trim() && !sending
                     ? theme.colors.primary
-                    : theme.colors.surfaceElevated,
+                    : theme.colors.backgroundSecondary,
               },
             ]}>
             <Ionicons
               name="send"
               size={17}
-              color={inputText.trim().length > 0 && !sending ? '#04111E' : theme.colors.textMuted}
+              color={inputText.trim() && !sending ? '#04121F' : theme.colors.textMuted}
             />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
-
-      {/* Conversation History Modal */}
-      <Modal
-        visible={historyVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setHistoryVisible(false)}>
-        <View style={styles.modalBackdrop}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setHistoryVisible(false)} />
-          <View
-            style={[
-              styles.historySheet,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.glassBorder,
-                paddingBottom: Math.max(insets.bottom, 20),
-              },
-            ]}>
-            <View style={styles.historyHeader}>
-              <Text style={[theme.typography.h2, { color: theme.colors.text }]}>
-                Conversations ({sessions.length})
-              </Text>
-              <Pressable
-                onPress={startNewChat}
-                style={[styles.newChatBtn, { backgroundColor: theme.colors.primarySoft }]}>
-                <Ionicons name="add" size={16} color={theme.colors.primary} />
-                <Text style={[theme.typography.caption, { color: theme.colors.primary, fontWeight: '700' }]}>
-                  New Chat
-                </Text>
-              </Pressable>
-            </View>
-
-            <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: 10 }}>
-              {sessions.map((session) => {
-                const isActive = session.id === activeSession.id;
-                const isRenaming = renamingId === session.id;
-                return (
-                  <GlassCard
-                    key={session.id}
-                    accentColor={isActive ? theme.colors.primary : undefined}
-                    onPress={
-                      isRenaming
-                        ? undefined
-                        : () => {
-                            setActiveSessionId(session.id);
-                            setHistoryVisible(false);
-                          }
-                    }>
-                    {isRenaming ? (
-                      <View style={styles.renameRow}>
-                        <TextInput
-                          value={renameDraft}
-                          onChangeText={setRenameDraft}
-                          autoFocus
-                          style={[
-                            styles.renameInput,
-                            theme.typography.body,
-                            {
-                              color: theme.colors.text,
-                              borderColor: theme.colors.primary,
-                              backgroundColor: theme.colors.backgroundSecondary,
-                            },
-                          ]}
-                        />
-                        <Pressable onPress={() => commitRename(session)} hitSlop={8}>
-                          <Ionicons name="checkmark-circle" size={24} color={theme.colors.success} />
-                        </Pressable>
-                      </View>
-                    ) : (
-                      <View style={styles.sessionRow}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[theme.typography.h3, { color: theme.colors.text }]} numberOfLines={1}>
-                            {session.title}
-                          </Text>
-                          <Text
-                            numberOfLines={1}
-                            style={[theme.typography.caption, { color: theme.colors.textSecondary, marginTop: 2 }]}>
-                            {session.preview}
-                          </Text>
-                        </View>
-                        <Pressable
-                          onPress={() => {
-                            setRenamingId(session.id);
-                            setRenameDraft(session.title);
-                          }}
-                          hitSlop={10}>
-                          <Ionicons name="pencil-outline" size={17} color={theme.colors.textSecondary} />
-                        </Pressable>
-                        <Pressable onPress={() => removeConversation(session)} hitSlop={10}>
-                          <Ionicons name="trash-outline" size={17} color={theme.colors.error} />
-                        </Pressable>
-                      </View>
-                    )}
-                  </GlassCard>
-                );
-              })}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
     </ScreenContainer>
   );
 }
@@ -741,212 +713,158 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
     gap: 10,
+    paddingRight: 52,
+    marginBottom: 10,
   },
   titleWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    flex: 1,
     gap: 10,
+    flex: 1,
   },
   aiBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerActions: {
+  clearBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  modeStrip: {
+    maxHeight: 42,
+    marginHorizontal: -16,
+    marginBottom: 8,
+  },
+  modeScroll: {
+    paddingHorizontal: 16,
+    gap: 8,
+    alignItems: 'center',
+  },
+  modePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  iconOnlyBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
     borderWidth: 1,
+  },
+  quickStrip: {
+    maxHeight: 38,
+    marginHorizontal: -16,
+    marginBottom: 10,
+  },
+  quickScroll: {
+    paddingHorizontal: 16,
+    gap: 8,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  controlsScroll: {
-    gap: 7,
-    paddingVertical: 2,
-  },
-  miniChip: {
+  quickChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
   },
-  noticeBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 8,
+  chatScroll: {
+    flex: 1,
   },
-  chatList: {
-    paddingVertical: 8,
+  chatContent: {
     gap: 12,
+    paddingBottom: 12,
   },
   msgRow: {
     flexDirection: 'row',
   },
-  msgRowUser: {
-    justifyContent: 'flex-end',
-  },
-  msgRowAssistant: {
-    justifyContent: 'flex-start',
-  },
   bubble: {
     maxWidth: '90%',
-    padding: 14,
-    borderRadius: 18,
-  },
-  eqBox: {
-    marginTop: 10,
-    padding: 10,
-    borderRadius: 10,
+    borderRadius: 16,
     borderWidth: 1,
+    padding: 12,
+    gap: 8,
   },
-  toolsWrap: {
-    marginTop: 8,
-    gap: 6,
-  },
-  sourcesWrap: {
-    marginTop: 10,
-    gap: 6,
-  },
-  sourceCard: {
+  bubbleMeta: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 6,
+  },
+  equationBox: {
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
+    marginVertical: 2,
   },
-  msgFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
+  mechList: {
     gap: 8,
-    marginTop: 8,
+    marginTop: 4,
   },
-  msgActions: {
-    flexDirection: 'row',
-    gap: 12,
+  mechCard: {
+    padding: 10,
   },
-  msgActionBtn: {
+  mechTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 8,
   },
-  loadingBubble: {
+  bubbleActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 2,
+  },
+  actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  loadingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  suggestionsScroll: {
     gap: 8,
-    paddingVertical: 2,
-  },
-  suggestionChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
+    paddingVertical: 9,
+    borderRadius: 14,
     borderWidth: 1,
-    maxWidth: 260,
   },
-  inputBar: {
+  inputWrap: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 6,
     gap: 8,
-    marginBottom: 8,
-  },
-  micBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textInput: {
-    flex: 1,
-    maxHeight: 96,
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-  },
-  sendBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalBackdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(2, 6, 23, 0.72)',
-  },
-  historySheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderTopWidth: 1,
-    padding: 20,
-    maxWidth: 680,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  historyHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  newChatBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderRadius: 16,
+    borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 999,
-    gap: 4,
+    marginTop: 8,
   },
-  sessionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  renameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  renameInput: {
+  input: {
     flex: 1,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    maxHeight: 96,
+    fontSize: 14,
+    paddingVertical: 4,
+  },
+  sendBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -8,7 +8,7 @@
  */
 
 export function buildLabSceneHtml(isDarkUi: boolean): string {
-  const frameBg = isDarkUi ? '#081326' : '#dfe9f5';
+  const frameBg = isDarkUi ? '#0B1220' : '#111827';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

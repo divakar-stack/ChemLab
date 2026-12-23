@@ -6,7 +6,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -19,8 +18,10 @@ import {
   HOME_CATEGORIES,
   LEARN_BRANCHES,
   QUICK_ACCESS_ITEMS,
-  RECENT_ACTIVITY,
 } from '@/data/chemlabData';
+import { REFERENCE_FORMULAS } from '@/data/formulas';
+import { REFERENCE_REACTIONS } from '@/data/reactions';
+import { REFERENCE_MOLECULES } from '@/data/molecules';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -76,12 +77,79 @@ export default function HomeScreen() {
         bullets: b.topics,
       })),
     ];
-    return items.filter(
+    const baseMatches = items.filter(
       (item) =>
         item.title.toLowerCase().includes(normalizedQuery) ||
         (item.subtitle?.toLowerCase().includes(normalizedQuery) ?? false) ||
         item.description.toLowerCase().includes(normalizedQuery)
     );
+
+    const formulaMatches: DetailModalContent[] = REFERENCE_FORMULAS.filter(
+      (f) =>
+        f.name.toLowerCase().includes(normalizedQuery) ||
+        f.equation.toLowerCase().includes(normalizedQuery) ||
+        f.category.toLowerCase().includes(normalizedQuery)
+    )
+      .slice(0, 8)
+      .map((f) => ({
+        title: f.name,
+        subtitle: `${f.category} · ${f.level}`,
+        badge: 'Formula',
+        accent: theme.colors.primary,
+        description: f.variables || `${f.category} equation for ${f.level}.`,
+        equation: f.equation,
+        facts: [
+          { label: 'Level', value: f.level },
+          { label: 'Category', value: f.category },
+        ],
+        bookmarkId: f.id,
+      }));
+
+    const reactionMatches: DetailModalContent[] = REFERENCE_REACTIONS.filter(
+      (r) =>
+        r.name.toLowerCase().includes(normalizedQuery) ||
+        r.equation.toLowerCase().includes(normalizedQuery) ||
+        r.definition.toLowerCase().includes(normalizedQuery) ||
+        r.type.toLowerCase().includes(normalizedQuery)
+    )
+      .slice(0, 8)
+      .map((r) => ({
+        title: r.name,
+        subtitle: `${r.type} · ${r.level}`,
+        badge: 'Reaction',
+        accent: theme.colors.secondary,
+        description: r.definition,
+        equation: r.equation,
+        facts: [
+          { label: 'Type', value: r.type },
+          { label: 'Level', value: r.level },
+        ],
+        bookmarkId: r.id,
+      }));
+
+    const moleculeMatches: DetailModalContent[] = REFERENCE_MOLECULES.filter(
+      (m) =>
+        m.name.toLowerCase().includes(normalizedQuery) ||
+        m.formula.toLowerCase().includes(normalizedQuery) ||
+        m.category.toLowerCase().includes(normalizedQuery) ||
+        m.keyProperty.toLowerCase().includes(normalizedQuery)
+    )
+      .slice(0, 8)
+      .map((m) => ({
+        title: m.name,
+        subtitle: `${m.formula} · ${m.level}`,
+        badge: 'Molecule',
+        accent: theme.colors.primary,
+        description: m.keyProperty,
+        equation: `Formula: ${m.formula}`,
+        facts: [
+          { label: 'Category', value: m.category },
+          { label: 'Level', value: m.level },
+        ],
+        bookmarkId: m.id,
+      }));
+
+    return [...baseMatches, ...formulaMatches, ...reactionMatches, ...moleculeMatches];
   }, [normalizedQuery, theme.colors.primary, theme.colors.secondary]);
 
   const openMoleculeModal = () =>
@@ -124,16 +192,20 @@ export default function HomeScreen() {
 
   return (
     <ScreenContainer>
-      {/* Header: ChemLab Logo & Profile */}
-      <Animated.View entering={FadeInDown.duration(320)} style={styles.header}>
+      {/* Workstation Header */}
+      <Animated.View entering={FadeInDown.duration(280)} style={styles.header}>
         <View style={styles.brandRow}>
-          <AtomOrbitalBadge size={42} />
+          <AtomOrbitalBadge size={40} />
           <View>
-            <Text style={[theme.typography.h1, { color: theme.colors.text, letterSpacing: -0.4 }]}>
+            <Text style={[theme.typography.h1, { color: theme.colors.text }]}>
               Chem<Text style={{ color: theme.colors.primary }}>Lab</Text>
             </Text>
-            <Text style={[theme.typography.label, { color: theme.colors.textSecondary }]}>
-              Molecular Science & Research
+            <Text
+              style={[
+                theme.typography.mono,
+                { fontSize: 10, color: theme.colors.textMuted, letterSpacing: 0.8 },
+              ]}>
+              MOLECULAR WORKSTATION
             </Text>
           </View>
         </View>
@@ -143,16 +215,17 @@ export default function HomeScreen() {
             onPress={toggleTheme}
             accessibilityRole="button"
             accessibilityLabel={`Switch to ${theme.mode === 'dark' ? 'light' : 'dark'} theme`}
-            style={[
+            style={({ pressed }) => [
               styles.headerIconBtn,
               {
                 backgroundColor: theme.colors.surface,
                 borderColor: theme.colors.glassBorder,
+                opacity: pressed ? 0.7 : 1,
               },
             ]}>
             <Ionicons
               name={theme.mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
-              size={19}
+              size={18}
               color={theme.colors.primary}
             />
           </Pressable>
@@ -160,29 +233,28 @@ export default function HomeScreen() {
             onPress={() => router.navigate('/(tabs)/more')}
             accessibilityRole="button"
             accessibilityLabel="Open profile and settings"
-            style={[
+            style={({ pressed }) => [
               styles.profilePill,
               {
                 backgroundColor: theme.colors.surface,
                 borderColor: theme.colors.glassBorder,
+                opacity: pressed ? 0.75 : 1,
               },
             ]}>
             <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
               <Text style={[theme.typography.label, { color: theme.colors.primary }]}>CL</Text>
             </View>
-            <Text style={[theme.typography.caption, { color: theme.colors.text, fontWeight: '600' }]}>
-              Researcher
-            </Text>
+            <View style={[styles.onlineDot, { backgroundColor: theme.colors.secondary }]} />
           </Pressable>
         </View>
       </Animated.View>
 
-      {/* Global Chemistry Search Bar */}
+      {/* Global Command Search Bar */}
       <View style={styles.sectionGap}>
         <SearchBar
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder="Search molecules, reactions, branches..."
+          placeholder="Search molecules, reactions, formulas..."
         />
       </View>
 
@@ -190,6 +262,7 @@ export default function HomeScreen() {
       {normalizedQuery.length > 0 ? (
         <View style={styles.sectionGap}>
           <SectionHeader
+            eyebrow="QUERY INDEX"
             title="Search Results"
             subtitle={`${searchResults.length} match${searchResults.length === 1 ? '' : 'es'} for "${searchQuery.trim()}"`}
             actionLabel="Clear"
@@ -222,7 +295,7 @@ export default function HomeScreen() {
                         </Text>
                       ) : null}
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
+                    <Ionicons name="chevron-forward" size={17} color={theme.colors.textMuted} />
                   </View>
                 </GlassCard>
               ))}
@@ -231,88 +304,84 @@ export default function HomeScreen() {
         </View>
       ) : (
         <>
-          {/* Welcome Banner */}
-          <Animated.View entering={FadeInDown.delay(60).duration(340)} style={styles.sectionGap}>
-            <Text style={[theme.typography.display, { color: theme.colors.text }]}>
-              Explore the Molecular World
-            </Text>
-            <Text
-              style={[
-                theme.typography.body,
-                { color: theme.colors.textSecondary, marginTop: 4 },
-              ]}>
-              Structured chemistry modules, interactive structures, and your AI study companion.
-            </Text>
-          </Animated.View>
-
-          {/* Continue Learning Card */}
-          <Animated.View entering={FadeInDown.delay(110).duration(340)} style={styles.sectionGap}>
+          {/* Primary Instrument Module: Virtual Lab Bench */}
+          <Animated.View entering={FadeInDown.delay(50).duration(300)} style={styles.sectionGap}>
             <GlassCard
-              onPress={() => router.navigate('/(tabs)/learn')}
+              variant="instrument"
+              onPress={() => router.navigate('/(tabs)/lab' as never)}
               accentColor={theme.colors.primary}
-              style={{ padding: 0 }}>
-              <LinearGradient
-                colors={
-                  theme.mode === 'dark'
-                    ? ['rgba(6, 182, 212, 0.22)', 'rgba(13, 22, 43, 0.92)']
-                    : ['rgba(8, 145, 178, 0.14)', 'rgba(255, 255, 255, 0.96)']
-                }
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.continueInner}>
-                <View style={styles.continueTop}>
-                  <Badge label="CONTINUE LEARNING" color={theme.colors.primary} />
-                  <Text style={[theme.typography.caption, { color: theme.colors.primary, fontWeight: '700' }]}>
-                    68%
-                  </Text>
-                </View>
-                <Text style={[theme.typography.h2, { color: theme.colors.text, marginTop: 10 }]}>
-                  Chemical Bonding & Hybridization
-                </Text>
+              accessibilityLabel="Launch Virtual Chemistry Lab">
+              <View style={styles.instrumentTop}>
+                <Badge label="Virtual Lab Bench" color={theme.colors.primary} dot />
                 <Text
                   style={[
-                    theme.typography.caption,
-                    { color: theme.colors.textSecondary, marginTop: 4 },
+                    theme.typography.mono,
+                    { fontSize: 11, color: theme.colors.secondary },
                   ]}>
-                  Foundations of Chemistry · Module 3 of 5 · VSEPR & Molecular Orbitals
+                  3D / 2D READY
                 </Text>
+              </View>
 
-                <View
-                  style={[
-                    styles.progressTrack,
-                    { backgroundColor: theme.colors.backgroundSecondary },
-                  ]}>
-                  <View
-                    style={[
-                      styles.progressFill,
-                      { width: '68%', backgroundColor: theme.colors.primary },
-                    ]}
-                  />
-                </View>
+              <Text style={[theme.typography.h1, { color: theme.colors.text, marginTop: 12 }]}>
+                Interactive Simulation Suite
+              </Text>
+              <Text
+                style={[
+                  theme.typography.body,
+                  { color: theme.colors.textSecondary, marginTop: 4 },
+                ]}>
+                Run acid-base titrations, calorimetry, precipitation assays, and free-form reagent synthesis.
+              </Text>
 
-                <View style={styles.continueFooter}>
-                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
-                    Resume lesson
+              <View
+                style={[
+                  styles.instrumentFooter,
+                  { borderTopColor: theme.colors.border },
+                ]}>
+                <View style={styles.launchPill}>
+                  <Ionicons name="flask" size={15} color={theme.colors.primary} />
+                  <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                    OPEN 3D BENCH
                   </Text>
-                  <Ionicons name="arrow-forward" size={16} color={theme.colors.primary} />
                 </View>
-              </LinearGradient>
+                <Pressable
+                  onPress={() => router.push('/virtual-lab' as never)}
+                  hitSlop={8}
+                  style={styles.catalogLink}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+                    All Experiments
+                  </Text>
+                  <Ionicons name="arrow-forward" size={14} color={theme.colors.textSecondary} />
+                </Pressable>
+              </View>
             </GlassCard>
           </Animated.View>
 
-          {/* Quick Access */}
+          {/* Quick Access Matrix */}
           <View style={styles.sectionGap}>
-            <SectionHeader title="Quick Access" subtitle="Jump straight to core tools" />
+            <SectionHeader
+              eyebrow="01 // WORKSPACES"
+              title="Quick Access"
+              subtitle="Core scientific instruments"
+            />
             <View style={styles.quickGrid}>
               {QUICK_ACCESS_ITEMS.map((item) => {
                 const accent = theme.colors[item.accentKey];
                 return (
                   <GlassCard
                     key={item.id}
+                    variant="elevated"
                     onPress={() => router.navigate(item.targetTab as never)}
                     style={styles.quickCard}>
-                    <View style={[styles.quickIcon, { backgroundColor: `${accent}1F` }]}>
-                      <Ionicons name={item.icon as IoniconName} size={20} color={accent} />
+                    <View
+                      style={[
+                        styles.quickIcon,
+                        {
+                          backgroundColor: `${accent}16`,
+                          borderColor: `${accent}36`,
+                        },
+                      ]}>
+                      <Ionicons name={item.icon as IoniconName} size={18} color={accent} />
                     </View>
                     <Text
                       numberOfLines={1}
@@ -321,7 +390,10 @@ export default function HomeScreen() {
                     </Text>
                     <Text
                       numberOfLines={1}
-                      style={[theme.typography.caption, { color: theme.colors.textSecondary, marginTop: 2 }]}>
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.textSecondary, marginTop: 2 },
+                      ]}>
                       {item.subtitle}
                     </Text>
                   </GlassCard>
@@ -330,10 +402,11 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* Chemistry Categories */}
+          {/* Chemistry Disciplines */}
           <View style={styles.sectionGap}>
             <SectionHeader
-              title="Chemistry Categories"
+              eyebrow="02 // DISCIPLINES"
+              title="Chemistry Branches"
               actionLabel="All 8"
               onActionPress={() => router.navigate('/(tabs)/learn')}
             />
@@ -358,8 +431,15 @@ export default function HomeScreen() {
                     });
                   }}
                   style={styles.categoryPill}>
-                  <View style={[styles.catIconBox, { backgroundColor: `${cat.color}20` }]}>
-                    <Ionicons name={cat.icon as IoniconName} size={18} color={cat.color} />
+                  <View
+                    style={[
+                      styles.catIconBox,
+                      {
+                        backgroundColor: `${cat.color}18`,
+                        borderColor: `${cat.color}38`,
+                      },
+                    ]}>
+                    <Ionicons name={cat.icon as IoniconName} size={16} color={cat.color} />
                   </View>
                   <Text style={[theme.typography.bodyMedium, { color: theme.colors.text }]}>
                     {cat.label}
@@ -369,10 +449,17 @@ export default function HomeScreen() {
             </ScrollView>
           </View>
 
-          {/* Featured Molecule Card */}
+          {/* Specimen Bench: Featured Molecule & Reaction */}
           <View style={styles.sectionGap}>
-            <SectionHeader title="Featured Molecule" subtitle="Structure & key properties" />
-            <GlassCard onPress={openMoleculeModal} accentColor={theme.colors.primary}>
+            <SectionHeader
+              eyebrow="03 // SPECIMEN BENCH"
+              title="Featured Molecule"
+              subtitle="2D topology & physical constants"
+            />
+            <GlassCard
+              variant="instrument"
+              onPress={openMoleculeModal}
+              accentColor={theme.colors.primary}>
               <View style={styles.moleculeRow}>
                 <View style={{ flex: 1 }}>
                   <Badge label={FEATURED_MOLECULE.classification} color={theme.colors.primary} />
@@ -381,8 +468,8 @@ export default function HomeScreen() {
                   </Text>
                   <Text
                     style={[
-                      theme.typography.caption,
-                      { color: theme.colors.primary, fontFamily: 'SpaceMono', marginTop: 2 },
+                      theme.typography.mono,
+                      { color: theme.colors.primary, marginTop: 3 },
                     ]}>
                     {FEATURED_MOLECULE.formula} · {FEATURED_MOLECULE.molarMass}
                   </Text>
@@ -409,7 +496,7 @@ export default function HomeScreen() {
             </GlassCard>
           </View>
 
-          {/* Featured Reaction Card */}
+          {/* Featured Reaction */}
           <View style={styles.sectionGap}>
             <SectionHeader title="Featured Reaction" />
             <GlassCard onPress={openReactionModal} accentColor={theme.colors.secondary}>
@@ -426,15 +513,18 @@ export default function HomeScreen() {
                   {
                     backgroundColor: theme.colors.backgroundSecondary,
                     borderColor: theme.colors.border,
+                    borderLeftColor: theme.colors.secondary,
                   },
                 ]}>
                 <Text
-                  style={{
-                    color: theme.colors.secondary,
-                    fontFamily: 'SpaceMono',
-                    fontSize: 13.5,
-                    fontWeight: '600',
-                  }}>
+                  style={[
+                    theme.typography.mono,
+                    {
+                      color: theme.colors.secondary,
+                      fontSize: 13,
+                      fontWeight: '600',
+                    },
+                  ]}>
                   {FEATURED_REACTION.equation}
                 </Text>
               </View>
@@ -451,12 +541,15 @@ export default function HomeScreen() {
                 <View
                   style={[
                     styles.discoveryIcon,
-                    { backgroundColor: `${theme.colors.accentAmber}20` },
+                    {
+                      backgroundColor: `${theme.colors.accentAmber}18`,
+                      borderColor: `${theme.colors.accentAmber}38`,
+                    },
                   ]}>
-                  <Ionicons name="bulb-outline" size={22} color={theme.colors.accentAmber} />
+                  <Ionicons name="bulb-outline" size={20} color={theme.colors.accentAmber} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[theme.typography.label, { color: theme.colors.accentAmber }]}>
+                  <Text style={[theme.typography.eyebrow, { color: theme.colors.accentAmber }]}>
                     {DAILY_DISCOVERY.tag.toUpperCase()}
                   </Text>
                   <Text style={[theme.typography.h3, { color: theme.colors.text, marginTop: 3 }]}>
@@ -475,52 +568,6 @@ export default function HomeScreen() {
             </GlassCard>
           </View>
 
-          {/* Recent Activity */}
-          <View style={styles.sectionGap}>
-            <SectionHeader title="Recent Activity" />
-            <GlassCard style={{ paddingVertical: 6 }}>
-              {RECENT_ACTIVITY.map((act, idx) => (
-                <Pressable
-                  key={act.id}
-                  onPress={() => {
-                    if (act.id === 'act-1') router.navigate('/(tabs)/learn');
-                    else if (act.id === 'act-2') router.navigate('/(tabs)/tutor');
-                    else router.navigate('/(tabs)/more');
-                  }}
-                  style={({ pressed }) => [
-                    styles.activityRow,
-                    idx < RECENT_ACTIVITY.length - 1 && {
-                      borderBottomWidth: 1,
-                      borderBottomColor: theme.colors.border,
-                    },
-                    { opacity: pressed ? 0.7 : 1 },
-                  ]}>
-                  <View
-                    style={[
-                      styles.activityIcon,
-                      { backgroundColor: theme.colors.primarySoft },
-                    ]}>
-                    <Ionicons
-                      name={act.icon as IoniconName}
-                      size={17}
-                      color={theme.colors.primary}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[theme.typography.bodyMedium, { color: theme.colors.text }]}>
-                      {act.title}
-                    </Text>
-                    <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
-                      {act.category}
-                    </Text>
-                  </View>
-                  <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
-                    {act.timestamp}
-                  </Text>
-                </Pressable>
-              ))}
-            </GlassCard>
-          </View>
         </>
       )}
 
@@ -538,7 +585,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 18,
+    marginBottom: 16,
     gap: 12,
   },
   brandRow: {
@@ -552,9 +599,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerIconBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -562,85 +609,113 @@ const styles = StyleSheet.create({
   profilePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 42,
-    paddingLeft: 5,
-    paddingRight: 12,
-    borderRadius: 21,
+    height: 38,
+    paddingHorizontal: 5,
+    borderRadius: 10,
     borderWidth: 1,
-    gap: 8,
+    gap: 6,
   },
   avatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 28,
+    height: 28,
+    borderRadius: 7,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  onlineDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginRight: 4,
+  },
   sectionGap: {
-    marginBottom: 22,
+    marginBottom: 20,
   },
   searchResultRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  continueInner: {
-    padding: 18,
-  },
-  continueTop: {
+  instrumentTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
+  },
+  instrumentFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+  },
+  launchPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  catalogLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   progressTrack: {
-    height: 7,
-    borderRadius: 999,
-    marginTop: 14,
+    height: 5,
+    borderRadius: 3,
+    marginTop: 12,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    borderRadius: 999,
+    borderRadius: 3,
   },
-  continueFooter: {
+  telemetryMeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
-    marginTop: 12,
-    gap: 6,
+    justifyContent: 'space-between',
+    marginTop: 10,
+  },
+  resumeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   quickGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 10,
   },
   quickCard: {
     width: '48%',
     flexGrow: 1,
     minWidth: 148,
+    padding: 14,
   },
   quickIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 9,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   categoryScroll: {
-    gap: 10,
+    gap: 8,
     paddingRight: 6,
   },
   categoryPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    gap: 10,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    gap: 9,
   },
   catIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 7,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -650,7 +725,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   moleculeCanvasWrap: {
-    borderRadius: 14,
+    borderRadius: 10,
     borderWidth: 1,
     padding: 6,
     alignItems: 'center',
@@ -665,32 +740,35 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
+    borderLeftWidth: 3,
   },
   discoveryRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 14,
+    gap: 12,
   },
   discoveryIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   activityRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 11,
     gap: 12,
-    minHeight: 54,
+    minHeight: 52,
   },
   activityIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

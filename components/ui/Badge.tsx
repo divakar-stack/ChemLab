@@ -5,9 +5,10 @@ import { useChemLabTheme } from '@/context/ThemeContext';
 interface BadgeProps {
   label: string;
   color?: string;
+  dot?: boolean;
 }
 
-export function Badge({ label, color }: BadgeProps) {
+export function Badge({ label, color, dot = false }: BadgeProps) {
   const { theme } = useChemLabTheme();
   const resolvedColor = color ?? theme.colors.primary;
 
@@ -16,12 +17,20 @@ export function Badge({ label, color }: BadgeProps) {
       style={[
         styles.badge,
         {
-          backgroundColor: `${resolvedColor}1F`,
-          borderColor: `${resolvedColor}44`,
+          backgroundColor: `${resolvedColor}16`,
+          borderColor: `${resolvedColor}38`,
+          borderRadius: theme.radius.sm + 2,
         },
       ]}>
-      <Text style={[theme.typography.label, { color: resolvedColor }]}>
-        {label}
+      {dot ? (
+        <View style={[styles.dot, { backgroundColor: resolvedColor }]} />
+      ) : null}
+      <Text
+        style={[
+          theme.typography.eyebrow,
+          { color: resolvedColor, fontSize: 10.5, letterSpacing: 0.7 },
+        ]}>
+        {label.toUpperCase()}
       </Text>
     </View>
   );
@@ -30,9 +39,16 @@ export function Badge({ label, color }: BadgeProps) {
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3.5,
     borderWidth: 1,
+  },
+  dot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
   },
 });

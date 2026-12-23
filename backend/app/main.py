@@ -13,13 +13,15 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.database import Base, check_db_health, engine, get_db
-from app.gemini_service import generate_tutor_response
+from app.gemini_service import ChemistryAIError, generate_chemistry_response, generate_tutor_response
 from app.models.entities import User
 from app.routers import auth, formulas, pubchem, research, sync
 from app.services.auth_service import get_optional_user
 from app.schemas import (
     ChatRequest,
     ChatResponse,
+    ChemistryAIRequest,
+    ChemistryAIResponse,
     ConversationDetail,
     ConversationSummary,
     FeedbackRequest,
@@ -102,6 +104,26 @@ def health(
         "gemini_configured": bool(cfg.gemini_api_key.strip()),
         "model": cfg.gemini_model,
     }
+
+
+@app.post("/api/ai/chemistry", response_model=ChemistryAIResponse)
+async def ai_chemistry(
+    payload: ChemistryAIRequest,
+    cfg: Settings = Depends(get_settings),
+) -> ChemistryAIResponse:
+    try:
+        result = await generate_chemistry_response(
+            prompt=payload.prompt.strip(),
+            mode=payload.mode,
+            settings=cfg,
+            history=payload.history,
+        )
+        return ChemistryAIResponse.model_validate(result)
+    except ChemistryAIError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"code": exc.code, "message": exc.message},
+        ) from exc
 
 
 @app.post("/api/ai/chat", response_model=ChatResponse)

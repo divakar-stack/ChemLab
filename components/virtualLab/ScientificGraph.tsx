@@ -65,18 +65,54 @@ export const ScientificGraph: React.FC<ScientificGraphProps> = ({ graph }) => {
             styles.plotBox,
             {
               height: plotHeight,
-              backgroundColor: theme.mode === 'dark' ? '#071022' : '#f8fafc',
-              borderColor: theme.colors.border,
+              backgroundColor: theme.colors.backgroundSecondary,
+              borderColor: theme.colors.glassBorder,
             },
           ]}
         >
-          {/* Mid gridline */}
-          <View
-            style={[
-              styles.hGrid,
-              { top: plotHeight / 2, backgroundColor: `${theme.colors.textMuted}33` },
-            ]}
-          />
+          {/* Precision coordinate gridlines */}
+          {[0.25, 0.5, 0.75].map((ratio) => (
+            <React.Fragment key={`grid-${ratio}`}>
+              <View
+                style={[
+                  styles.hGrid,
+                  { top: plotHeight * ratio, backgroundColor: theme.colors.gridLine },
+                ]}
+              />
+              <View
+                style={[
+                  styles.vGrid,
+                  { left: plotWidth * ratio, backgroundColor: theme.colors.gridLine },
+                ]}
+              />
+            </React.Fragment>
+          ))}
+
+          {/* Active point crosshair */}
+          {activePoint ? (
+            <>
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.hGrid,
+                  {
+                    top: toY(activePoint.y),
+                    backgroundColor: `${theme.colors.primary}28`,
+                  },
+                ]}
+              />
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.vGrid,
+                  {
+                    left: toX(activePoint.x),
+                    backgroundColor: `${theme.colors.primary}28`,
+                  },
+                ]}
+              />
+            </>
+          ) : null}
 
           {/* Highlight X vertical line */}
           {typeof graph.highlightX === 'number' && (
@@ -165,11 +201,24 @@ export const ScientificGraph: React.FC<ScientificGraphProps> = ({ graph }) => {
       </View>
 
       {activePoint && (
-        <Text style={[styles.readout, { color: theme.colors.primary }]}>
-          Point: {graph.xLabel} = {activePoint.x} {graph.xUnit} → {graph.yLabel} ={' '}
-          {activePoint.y} {graph.yUnit}
-          {graph.highlightLabel ? `   (${graph.highlightLabel})` : ''}
-        </Text>
+        <View
+          style={[
+            styles.readoutBar,
+            {
+              backgroundColor: theme.colors.backgroundSecondary,
+              borderColor: theme.colors.border,
+            },
+          ]}>
+          <Text style={[styles.readout, { color: theme.colors.primary }]}>
+            {graph.xLabel}: {activePoint.x} {graph.xUnit}  |  {graph.yLabel}: {activePoint.y}{' '}
+            {graph.yUnit}
+          </Text>
+          {graph.highlightLabel ? (
+            <Text style={[styles.readoutNote, { color: theme.colors.accentAmber }]}>
+              {graph.highlightLabel}
+            </Text>
+          ) : null}
+        </View>
       )}
     </View>
   );
@@ -198,12 +247,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   axisText: {
-    fontSize: 10.5,
+    fontSize: 10,
+    fontFamily: 'SpaceMono',
     fontWeight: '600',
   },
   plotBox: {
     flex: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
     position: 'relative',
     overflow: 'hidden',
@@ -213,6 +263,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1,
+  },
+  vGrid: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 1,
   },
   vHighlight: {
     position: 'absolute',
@@ -241,9 +297,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingLeft: 40,
   },
+  readoutBar: {
+    marginLeft: 40,
+    marginTop: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
   readout: {
-    fontSize: 11.5,
+    fontSize: 11,
+    fontFamily: 'SpaceMono',
     fontWeight: '600',
-    paddingLeft: 40,
+  },
+  readoutNote: {
+    fontSize: 10.5,
+    fontWeight: '600',
   },
 });

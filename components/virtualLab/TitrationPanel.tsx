@@ -12,11 +12,30 @@ import {
 } from '@/services/virtualLab/simulationEngine';
 import { LabTitrationVisualPayload } from '@/components/virtualLab/Lab3DCanvas';
 
-interface TitrationPanelProps {
-  onSync3D: (payload: LabTitrationVisualPayload) => void;
+export interface TitrationSessionState {
+  experimentId: string;
+  presetId: string;
+  analyteVolumeMl: number;
+  titrantVolumeMl: number;
+  pH: number;
+  temperatureC: number;
+  reactionProgress: number;
+  buretteReadingMl: number;
+  stopcockOpen: boolean;
+  readings: { volumeMl: number; ph: number }[];
 }
 
-export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
+interface TitrationPanelProps {
+  onSync3D: (payload: LabTitrationVisualPayload) => void;
+  session?: TitrationSessionState;
+  onSessionChange?: (session: TitrationSessionState) => void;
+}
+
+export const TitrationPanel: React.FC<TitrationPanelProps> = ({
+  onSync3D,
+  session,
+  onSessionChange,
+}) => {
   const { theme } = useChemLabTheme();
   const [presetId, setPresetId] = useState(TITRATION_PRESETS[0].id);
   const [addedVolumeMl, setAddedVolumeMl] = useState(0);
@@ -26,16 +45,28 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
     return [{ volumeMl: initial.volumeMl, ph: initial.ph }];
   });
 
+  const activePresetId = session?.presetId ?? presetId;
+  const activeAddedVolumeMl = session?.titrantVolumeMl ?? addedVolumeMl;
+  const activeStopcockOpen = session?.stopcockOpen ?? stopcockOpen;
+  const activeReadings = session?.readings ?? readings;
+
   const preset = useMemo(
-    () => TITRATION_PRESETS.find((p) => p.id === presetId) ?? TITRATION_PRESETS[0],
-    [presetId]
+    () => TITRATION_PRESETS.find((p) => p.id === activePresetId) ?? TITRATION_PRESETS[0],
+    [activePresetId]
   );
 
   const curvePoints = useMemo(() => generateTitrationCurve(preset), [preset]);
   const currentPoint = useMemo(
-    () => calculateTitrationPoint(preset, addedVolumeMl),
-    [preset, addedVolumeMl]
+    () => calculateTitrationPoint(preset, activeAddedVolumeMl),
+    [preset, activeAddedVolumeMl]
   );
+
+  const commitSession = (updates: Partial<TitrationSessionState>) => {
+    if (session && onSessionChange) {
+      onSessionChange({ ...session, ...updates });
+      return;
+    }
+  };
 
   const syncScene = (
     vol: number,
@@ -54,8 +85,8 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
   };
 
   useEffect(() => {
-    syncScene(addedVolumeMl, stopcockOpen, false, currentPoint.indicatorColorHex);
-  }, [presetId]);
+    syncScene(activeAddedVolumeMl, activeStopcockOpen, false, currentPoint.indicatorColorHex);
+  }, [activePresetId]);
 
   const handleSelectPreset = (newId: string) => {
     const nextPreset = TITRATION_PRESETS.find((p) => p.id === newId) ?? TITRATION_PRESETS[0];
@@ -64,6 +95,16 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
     setAddedVolumeMl(0);
     setStopcockOpen(false);
     setReadings([{ volumeMl: initPt.volumeMl, ph: initPt.ph }]);
+    commitSession({
+      presetId: newId,
+      analyteVolumeMl: nextPreset.analyteVolumeMl,
+      titrantVolumeMl: 0,
+      pH: initPt.ph,
+      reactionProgress: 0,
+      buretteReadingMl: 0,
+      stopcockOpen: false,
+      readings: [{ volumeMl: initPt.volumeMl, ph: initPt.ph }],
+    });
     onSync3D({
       active: true,
       buretteLevel: 1,
@@ -75,9 +116,12 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
   };
 
   const handleDispense = (deltaMl: number) => {
+    if (!activeStopcockOpen) {
+      return;
+    }
     const nextVol = Math.min(
       preset.maxBuretteMl,
-      Number((addedVolumeMl + deltaMl).toFixed(2))
+      Number((activeAddedVolumeMl + deltaMl).toFixed(2))
     );
     const pt = calculateTitrationPoint(preset, nextVol);
     setAddedVolumeMl(nextVol);
@@ -86,13 +130,26 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
       if (prev.some((r) => Math.abs(r.volumeMl - pt.volumeMl) < 0.01)) return prev;
       return [...prev, { volumeMl: pt.volumeMl, ph: pt.ph }];
     });
+    commitSession({
+      titrantVolumeMl: nextVol,
+      pH: pt.ph,
+      reactionProgress: Math.min(100, (nextVol / preset.equivalenceVolumeMl) * 100),
+      buretteReadingMl: nextVol,
+      stopcockOpen: true,
+      readings: activeReadings.some(
+        (reading) => Math.abs(reading.volumeMl - pt.volumeMl) < 0.01
+      )
+        ? activeReadings
+        : [...activeReadings, { volumeMl: pt.volumeMl, ph: pt.ph }],
+    });
     syncScene(nextVol, true, true, pt.indicatorColorHex);
   };
 
   const handleToggleStopcock = () => {
-    const next = !stopcockOpen;
+    const next = !activeStopcockOpen;
     setStopcockOpen(next);
-    syncScene(addedVolumeMl, next, false, currentPoint.indicatorColorHex);
+    commitSession({ stopcockOpen: next });
+    syncScene(activeAddedVolumeMl, next, false, currentPoint.indicatorColorHex);
   };
 
   const handleReset = () => {
@@ -100,11 +157,19 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
     setAddedVolumeMl(0);
     setStopcockOpen(false);
     setReadings([{ volumeMl: initPt.volumeMl, ph: initPt.ph }]);
+    commitSession({
+      titrantVolumeMl: 0,
+      pH: initPt.ph,
+      reactionProgress: 0,
+      buretteReadingMl: 0,
+      stopcockOpen: false,
+      readings: [{ volumeMl: initPt.volumeMl, ph: initPt.ph }],
+    });
     syncScene(0, false, false, initPt.indicatorColorHex);
   };
 
-  const remainingBurette = Math.max(0, preset.maxBuretteMl - addedVolumeMl);
-  const progressPct = Math.min(100, (addedVolumeMl / preset.maxBuretteMl) * 100);
+  const remainingBurette = Math.max(0, preset.maxBuretteMl - activeAddedVolumeMl);
+  const progressPct = Math.min(100, (activeAddedVolumeMl / preset.maxBuretteMl) * 100);
 
   return (
     <View style={styles.container}>
@@ -161,10 +226,10 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
             style={[
               styles.stopcockPill,
               {
-                backgroundColor: stopcockOpen
+                backgroundColor: activeStopcockOpen
                   ? `${theme.colors.success}22`
                   : `${theme.colors.error}22`,
-                borderColor: stopcockOpen ? theme.colors.success : theme.colors.error,
+                borderColor: activeStopcockOpen ? theme.colors.success : theme.colors.error,
               },
             ]}
           >
@@ -172,7 +237,7 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
               style={[
                 styles.dot,
                 {
-                  backgroundColor: stopcockOpen
+                  backgroundColor: activeStopcockOpen
                     ? theme.colors.success
                     : theme.colors.error,
                 },
@@ -182,11 +247,11 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
               style={[
                 styles.stopcockText,
                 {
-                  color: stopcockOpen ? theme.colors.success : theme.colors.error,
+                  color: activeStopcockOpen ? theme.colors.success : theme.colors.error,
                 },
               ]}
             >
-              Stopcock: {stopcockOpen ? 'OPEN' : 'CLOSED'}
+              Stopcock: {activeStopcockOpen ? 'OPEN' : 'CLOSED'}
             </Text>
           </Pressable>
         </View>
@@ -209,13 +274,13 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
           ].map((btn) => (
             <Pressable
               key={btn.label}
-              disabled={addedVolumeMl >= preset.maxBuretteMl}
+              disabled={activeAddedVolumeMl >= preset.maxBuretteMl}
               onPress={() => handleDispense(btn.val)}
               style={[
                 styles.dispenseBtn,
                 {
                   backgroundColor: theme.colors.primary,
-                  opacity: addedVolumeMl >= preset.maxBuretteMl ? 0.45 : 1,
+                  opacity: activeAddedVolumeMl >= preset.maxBuretteMl ? 0.45 : 1,
                 },
               ]}
             >
@@ -299,7 +364,7 @@ export const TitrationPanel: React.FC<TitrationPanelProps> = ({ onSync3D }) => {
       <GlassCard style={styles.card}>
         <TitrationGraph
           curvePoints={curvePoints}
-          recordedPoints={readings}
+          recordedPoints={activeReadings}
           currentPoint={{ volumeMl: currentPoint.volumeMl, ph: currentPoint.ph }}
           maxVolumeMl={preset.maxBuretteMl}
           equivalenceVolumeMl={preset.equivalenceVolumeMl}

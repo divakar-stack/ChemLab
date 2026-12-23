@@ -2,8 +2,10 @@ export type ApparatusCategory =
   | 'furniture'
   | 'glassware'
   | 'measurement'
+  | 'heating'
   | 'storage'
-  | 'support';
+  | 'support'
+  | 'safety';
 
 export interface LabApparatus {
   id: string;
@@ -15,6 +17,11 @@ export interface LabApparatus {
   safetyInfo: string;
   specifications: string[];
   accentColor: string;
+  supported2D?: boolean;
+  supported3D?: boolean;
+  compatibleExperimentIds?: string[];
+  interactionState?: 'idle' | 'active' | 'measuring' | 'heating' | 'stirring';
+  benchToolId?: string;
 }
 
 export interface LabExperimentCatalogueItem {
@@ -279,5 +286,73 @@ export interface GalvanicCellResult {
   explanation: string;
   assumptions: string[];
 }
+
+export type ChemicalCategory =
+  | 'Acid'
+  | 'Base'
+  | 'Salt'
+  | 'Indicator'
+  | 'Metal'
+  | 'Solvent'
+  | 'Organic'
+  | 'Oxidizer / Reducer'
+  | 'Buffer';
+
+export interface LabChemical {
+  id: string;
+  name: string;
+  formula: string;
+  category: ChemicalCategory;
+  state: 'aq' | 'l' | 's' | 'g';
+  molarMassGPerMol: number;
+  defaultConcentrationM?: number;
+  phEstimate?: number;
+  colorHex: string;
+  initialInventoryQty: number;
+  defaultDoseQty: number;
+  unit: 'mL' | 'g' | 'drops';
+  associatedExperimentIds: string[];
+  incompatibleWith: string[];
+  compatibilityNote: string;
+  safetyInfo: string;
+  hazardLevel: 'Low' | 'Moderate' | 'High (Virtual Only)';
+  benchReagentId?: string;
+}
+
+export type ReactionSimulationType =
+  | 'titration'
+  | 'exothermic'
+  | 'precipitation'
+  | 'ph-measurement'
+  | 'galvanic-cell'
+  | 'solubility'
+  | 'kinetics'
+  | 'virtual-observation';
+
+export type ReactionSafetyClassification =
+  | 'Standard Lab'
+  | 'Caution / PPE Required'
+  | 'Virtual-Only (Hazardous)';
+
+export interface LabReactionEntry {
+  id: string;
+  name: string;
+  domain: ChemistryDomain;
+  reactants: string[];
+  products: string[];
+  balancedEquation: string;
+  classification: string;
+  requiredApparatusIds: string[];
+  requiredChemicalIds: string[];
+  theory: string;
+  expectedObservations: string[];
+  simulationType: ReactionSimulationType;
+  difficulty: DifficultyLevel;
+  safetyClassification: ReactionSafetyClassification;
+  safetyWarning: string;
+  verificationStatus: 'verified';
+  source: string;
+}
+
 
 

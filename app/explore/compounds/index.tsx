@@ -23,13 +23,20 @@ import { Badge } from '@/components/ui/Badge';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { EmptyState } from '@/components/ui/StateViews';
 
-const LEVEL_FILTERS: ('All' | AcademicLevel)[] = [
-  'All',
-  'School (11-12)',
-  'B.Sc.',
-  'M.Sc.',
-  'Online Cache',
+const LEVEL_FILTERS: { id: 'All' | AcademicLevel; label: string }[] = [
+  { id: 'All', label: 'All' },
+  { id: 'School (11-12)', label: 'Beginner' },
+  { id: 'B.Sc.', label: 'Intermediate' },
+  { id: 'M.Sc.', label: 'Advanced' },
+  { id: 'Online Cache', label: 'Online Cache' },
 ];
+
+function formatDifficultyLabel(rawLevel: string): string {
+  if (rawLevel === 'School (11-12)') return 'Beginner';
+  if (rawLevel === 'B.Sc.') return 'Intermediate';
+  if (rawLevel === 'M.Sc.') return 'Advanced';
+  return rawLevel;
+}
 
 export default function CompoundDatabaseScreen() {
   const { theme, isBookmarked, toggleBookmark } = useChemLabTheme();
@@ -136,18 +143,18 @@ export default function CompoundDatabaseScreen() {
         />
       </View>
 
-      {/* Academic Level Filter Chips */}
+      {/* Difficulty Filter Chips */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.chipsScroll}
         style={styles.sectionGap}>
         {LEVEL_FILTERS.map((lvl) => {
-          const active = selectedLevel === lvl;
+          const active = selectedLevel === lvl.id;
           return (
             <Pressable
-              key={lvl}
-              onPress={() => setSelectedLevel(lvl)}
+              key={lvl.id}
+              onPress={() => setSelectedLevel(lvl.id)}
               style={[
                 styles.chip,
                 {
@@ -163,7 +170,7 @@ export default function CompoundDatabaseScreen() {
                     fontWeight: '700',
                   },
                 ]}>
-                {lvl}
+                {lvl.label}
               </Text>
             </Pressable>
           );
@@ -278,7 +285,7 @@ export default function CompoundDatabaseScreen() {
                   accentColor={theme.colors.primary}>
                   <View style={styles.cardTop}>
                     <View style={styles.badgeRow}>
-                      <Badge label={item.academic_level} color={theme.colors.secondary} />
+                      <Badge label={formatDifficultyLabel(item.academic_level)} color={theme.colors.secondary} />
                       <Badge label={item.formula} color={theme.colors.primary} />
                       {item.sdf_3d ? (
                         <Badge label="3D SDF" color={theme.colors.accentEmerald} />

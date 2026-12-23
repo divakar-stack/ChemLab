@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -14,7 +13,7 @@ import {
   getChapterById,
   getChaptersByCategory,
 } from '@/data/learningData';
-import { FORMULAS } from '@/data/formulaData';
+import { REFERENCE_REACTIONS } from '@/data/reactions';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -27,8 +26,8 @@ type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 const RECOMMENDED_IDS = [
   'foundations-atomic-structure',
   'organic-sn1-sn2',
-  'physical-thermodynamics',
-  'advanced-mo-theory',
+  'physical-chemical-thermodynamics',
+  'advanced-molecular-orbital-theory',
 ];
 
 export default function LearnScreen() {
@@ -95,14 +94,33 @@ export default function LearnScreen() {
       ? Math.round((completedCount / availableChapters.length) * 100)
       : 0;
 
+  const [mixIdx, setMixIdx] = useState(() =>
+    Math.floor(Math.random() * REFERENCE_REACTIONS.length)
+  );
+  const [mixRevealed, setMixRevealed] = useState(false);
+  const mixRxn = REFERENCE_REACTIONS[mixIdx] ?? REFERENCE_REACTIONS[0];
+
+  const handleNextMixReaction = () => {
+    if (REFERENCE_REACTIONS.length <= 1) return;
+    let next = Math.floor(Math.random() * REFERENCE_REACTIONS.length);
+    if (next === mixIdx) {
+      next = (mixIdx + 1) % REFERENCE_REACTIONS.length;
+    }
+    setMixIdx(next);
+    setMixRevealed(false);
+  };
+
   return (
     <ScreenContainer>
       <View style={styles.header}>
+        <Text style={[theme.typography.eyebrow, { color: theme.colors.primary, marginBottom: 4 }]}>
+          CURRICULUM ENGINE
+        </Text>
         <Text style={[theme.typography.h1, { color: theme.colors.text }]}>
           Learning Centre
         </Text>
         <Text style={[theme.typography.body, { color: theme.colors.textSecondary, marginTop: 4 }]}>
-          Structured chemistry chapters from beginner foundations to advanced theory.
+          Structured chemistry modules from atomic foundations to advanced theory.
         </Text>
       </View>
 
@@ -182,72 +200,70 @@ export default function LearnScreen() {
           {continueChapter ? (
             <Animated.View entering={FadeInDown.duration(280)} style={styles.sectionGap}>
               <GlassCard
+                variant="instrument"
                 onPress={() => router.push(`/learn/chapter/${continueChapter.id}` as never)}
-                accentColor={theme.colors.primary}
-                style={{ padding: 0 }}>
-                <LinearGradient
-                  colors={
-                    theme.mode === 'dark'
-                      ? ['rgba(34, 211, 238, 0.20)', 'rgba(13, 22, 43, 0.94)']
-                      : ['rgba(8, 145, 178, 0.14)', 'rgba(255, 255, 255, 0.96)']
-                  }
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.continueInner}>
-                  <View style={styles.rowBetween}>
-                    <Badge label="CONTINUE LEARNING" color={theme.colors.primary} />
-                    <Badge
-                      label={continueChapter.level}
-                      color={theme.colors.secondary}
-                    />
-                  </View>
-                  <Text style={[theme.typography.h2, { color: theme.colors.text, marginTop: 10 }]}>
-                    {continueChapter.title}
+                accentColor={theme.colors.primary}>
+                <View style={styles.rowBetween}>
+                  <Badge label="CONTINUE LEARNING" color={theme.colors.primary} dot />
+                  <Badge
+                    label={continueChapter.level}
+                    color={theme.colors.secondary}
+                  />
+                </View>
+                <Text style={[theme.typography.h2, { color: theme.colors.text, marginTop: 10 }]}>
+                  {continueChapter.title}
+                </Text>
+                <Text
+                  style={[
+                    theme.typography.caption,
+                    { color: theme.colors.textSecondary, marginTop: 4 },
+                  ]}>
+                  {getCategoryById(continueChapter.categoryId)?.title} ·{' '}
+                  {continueChapter.estimatedMinutes} min read
+                </Text>
+                <View style={[styles.continueFooter, { borderTopColor: theme.colors.border }]}>
+                  <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                    OPEN CHAPTER
                   </Text>
-                  <Text
-                    style={[
-                      theme.typography.caption,
-                      { color: theme.colors.textSecondary, marginTop: 4 },
-                    ]}>
-                    {getCategoryById(continueChapter.categoryId)?.title} ·{' '}
-                    {continueChapter.estimatedMinutes} min read
-                  </Text>
-                  <View style={styles.continueFooter}>
-                    <Text style={[theme.typography.caption, { color: theme.colors.primary, fontWeight: '700' }]}>
-                      Open chapter
-                    </Text>
-                    <Ionicons name="arrow-forward" size={16} color={theme.colors.primary} />
-                  </View>
-                </LinearGradient>
+                  <Ionicons name="arrow-forward" size={14} color={theme.colors.primary} />
+                </View>
               </GlassCard>
             </Animated.View>
           ) : null}
 
-          {/* Formula Library Entry & Learning Progress */}
-          <View style={[styles.sectionGap, styles.dualRow]}>
-            <GlassCard
-              onPress={() => router.push('/formulas' as never)}
-              accentColor={theme.colors.secondary}
-              style={styles.dualCard}>
-              <View style={[styles.dualIcon, { backgroundColor: theme.colors.secondarySoft }]}>
-                <Ionicons name="document-text-outline" size={20} color={theme.colors.secondary} />
+          {/* Learning Progress */}
+          <View style={styles.sectionGap}>
+            <GlassCard variant="elevated" accentColor={theme.colors.primary}>
+              <View style={styles.rowBetween}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <View
+                    style={[
+                      styles.dualIcon,
+                      {
+                        backgroundColor: theme.colors.primarySoft,
+                        borderColor: `${theme.colors.primary}38`,
+                      },
+                    ]}>
+                    <Ionicons name="trophy-outline" size={18} color={theme.colors.primary} />
+                  </View>
+                  <View>
+                    <Text style={[theme.typography.eyebrow, { color: theme.colors.textMuted }]}>
+                      CURRICULUM PROGRESS
+                    </Text>
+                    <Text style={[theme.typography.h3, { color: theme.colors.text, marginTop: 2 }]}>
+                      {completedCount} / {availableChapters.length} Completed
+                    </Text>
+                  </View>
+                </View>
+                <Text
+                  style={[
+                    theme.typography.mono,
+                    { fontSize: 16, fontWeight: '700', color: theme.colors.primary },
+                  ]}>
+                  {progressPct}%
+                </Text>
               </View>
-              <Text style={[theme.typography.h3, { color: theme.colors.text, marginTop: 10 }]}>
-                Formula Library
-              </Text>
-              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary, marginTop: 2 }]}>
-                {FORMULAS.length} verified equations
-              </Text>
-            </GlassCard>
-
-            <GlassCard accentColor={theme.colors.primary} style={styles.dualCard}>
-              <View style={[styles.dualIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                <Ionicons name="trophy-outline" size={20} color={theme.colors.primary} />
-              </View>
-              <Text style={[theme.typography.h3, { color: theme.colors.text, marginTop: 10 }]}>
-                {completedCount} / {availableChapters.length} Done
-              </Text>
-              <View style={[styles.miniTrack, { backgroundColor: theme.colors.backgroundSecondary }]}>
+              <View style={[styles.miniTrack, { backgroundColor: theme.colors.backgroundSecondary, marginTop: 12 }]}>
                 <View
                   style={[
                     styles.miniFill,
@@ -255,11 +271,103 @@ export default function LearnScreen() {
                   ]}
                 />
               </View>
-              <Text style={[theme.typography.label, { color: theme.colors.textMuted, marginTop: 4 }]}>
-                {progressPct}% curriculum
-              </Text>
             </GlassCard>
           </View>
+
+          {/* Mix & Predict Interactive Card (from 200 Reactions) */}
+          {mixRxn ? (
+            <View style={styles.sectionGap}>
+              <SectionHeader
+                title="Mix & Predict"
+                subtitle={`Random challenge from ${REFERENCE_REACTIONS.length} reactions`}
+              />
+              <GlassCard accentColor={theme.colors.secondary}>
+                <View style={styles.mixTopRow}>
+                  <View style={styles.mixBadgeGroup}>
+                    <Badge label={mixRxn.level} color={theme.colors.primary} />
+                    <Badge label={mixRxn.type} color={theme.colors.secondary} />
+                  </View>
+                  <Pressable
+                    onPress={handleNextMixReaction}
+                    hitSlop={8}
+                    style={[
+                      styles.mixNextBtn,
+                      {
+                        backgroundColor: theme.colors.surface,
+                        borderColor: theme.colors.border,
+                      },
+                    ]}>
+                    <Ionicons name="shuffle-outline" size={14} color={theme.colors.primary} />
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.primary, fontWeight: '700' },
+                      ]}>
+                      Next Reaction
+                    </Text>
+                  </Pressable>
+                </View>
+
+                <Text style={[theme.typography.h3, { color: theme.colors.text, marginTop: 10 }]}>
+                  {mixRxn.name}
+                </Text>
+                <Text
+                  style={[
+                    theme.typography.caption,
+                    { color: theme.colors.textSecondary, marginTop: 4 },
+                  ]}>
+                  Predict the reactants, products, or mechanism before revealing:
+                </Text>
+
+                {mixRevealed ? (
+                  <View
+                    style={[
+                      styles.mixRevealBox,
+                      {
+                        backgroundColor: theme.colors.backgroundSecondary,
+                        borderColor: theme.colors.glassBorder,
+                      },
+                    ]}>
+                    <Text
+                      style={{
+                        color: theme.colors.primary,
+                        fontFamily: 'SpaceMono',
+                        fontSize: 13,
+                        fontWeight: '700',
+                      }}>
+                      {mixRxn.equation}
+                    </Text>
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.textSecondary, marginTop: 6, lineHeight: 18 },
+                      ]}>
+                      {mixRxn.definition}
+                    </Text>
+                  </View>
+                ) : (
+                  <Pressable
+                    onPress={() => setMixRevealed(true)}
+                    style={[
+                      styles.mixRevealBtn,
+                      {
+                        backgroundColor: theme.colors.secondarySoft,
+                        borderColor: theme.colors.secondary,
+                      },
+                    ]}>
+                    <Ionicons name="eye-outline" size={16} color={theme.colors.secondary} />
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.secondary, fontWeight: '700' },
+                      ]}>
+                      Tap to Reveal Equation & Explanation
+                    </Text>
+                  </Pressable>
+                )}
+              </GlassCard>
+            </View>
+          ) : null}
 
           {/* Recently Viewed Chapters */}
           {recentChapters.length > 0 ? (
@@ -340,7 +448,7 @@ export default function LearnScreen() {
             </ScrollView>
           </View>
 
-          {/* 8 Learning Categories */}
+          {/* Learning Categories */}
           <View style={styles.sectionGap}>
             <SectionHeader
               title="Learning Categories"
@@ -439,8 +547,10 @@ const styles = StyleSheet.create({
   continueFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
     gap: 6,
   },
   dualRow: {
@@ -451,21 +561,22 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dualIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 9,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   miniTrack: {
-    height: 6,
-    borderRadius: 999,
+    height: 5,
+    borderRadius: 3,
     marginTop: 8,
     overflow: 'hidden',
   },
   miniFill: {
     height: '100%',
-    borderRadius: 999,
+    borderRadius: 3,
   },
   horizontalScroll: {
     gap: 12,
@@ -480,9 +591,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   catIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -493,5 +604,42 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
     marginTop: 12,
+  },
+  mixTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  mixBadgeGroup: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    flex: 1,
+  },
+  mixNextBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  mixRevealBtn: {
+    marginTop: 12,
+    minHeight: 42,
+    borderRadius: 9,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  mixRevealBox: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 9,
+    borderWidth: 1,
   },
 });

@@ -88,7 +88,9 @@ export default function MoreScreen() {
   };
 
   const referenceItems = MORE_ITEMS.filter((i) => i.group === 'reference');
-  const discoveryItems = MORE_ITEMS.filter((i) => i.group === 'discovery');
+  const discoveryItems = MORE_ITEMS.filter(
+    (i) => i.group === 'discovery' && i.id !== 'virtual-lab'
+  );
   const personalItems = MORE_ITEMS.filter((i) => i.group === 'personal');
 
   const handleItemPress = (item: MoreItem) => {

@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useChemLabTheme } from '@/context/ThemeContext';
 import { useLearning } from '@/context/LearningContext';
-import { getCategoryById, getChapterById } from '@/data/learningData';
+import { getCategoryById, getChapterById, getChaptersByCategory } from '@/data/learningData';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Badge } from '@/components/ui/Badge';
@@ -21,11 +21,17 @@ export default function ChapterDetailScreen() {
 
   const chapter = chapterId ? getChapterById(chapterId) : undefined;
   const category = chapter ? getCategoryById(chapter.categoryId) : undefined;
+  const [revealedPracticeIndexes, setRevealedPracticeIndexes] = useState<Set<number>>(new Set());
+  const [mcqSelections, setMcqSelections] = useState<Record<number, string>>({});
+  const [mcqSubmitted, setMcqSubmitted] = useState(false);
 
   useEffect(() => {
     if (chapter && chapter.status === 'available') {
       recordChapterView(chapter.id);
     }
+    setRevealedPracticeIndexes(new Set());
+    setMcqSelections({});
+    setMcqSubmitted(false);
   }, [chapter, recordChapterView]);
 
   if (!chapter || chapter.status !== 'available') {
@@ -44,6 +50,16 @@ export default function ChapterDetailScreen() {
   const accent = category?.accent ?? theme.colors.primary;
   const completed = isChapterCompleted(chapter.id);
   const bookmarked = isBookmarked(chapter.id);
+  const siblingChapters = getChaptersByCategory(chapter.categoryId).filter(
+    (item) => item.status === 'available'
+  );
+  const currentChapterIndex = siblingChapters.findIndex((item) => item.id === chapter.id);
+  const previousChapter =
+    currentChapterIndex > 0 ? siblingChapters[currentChapterIndex - 1] : undefined;
+  const nextChapter =
+    currentChapterIndex >= 0 && currentChapterIndex < siblingChapters.length - 1
+      ? siblingChapters[currentChapterIndex + 1]
+      : undefined;
 
   const askTutor = () => {
     router.navigate({
@@ -118,21 +134,23 @@ export default function ChapterDetailScreen() {
       </GlassCard>
 
       {/* Learning Objectives */}
-      <GlassCard style={styles.cardGap}>
-        <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 10 }]}>
-          Learning Objectives
-        </Text>
-        <View style={{ gap: 8 }}>
-          {chapter.learningObjectives.map((obj) => (
-            <View key={obj} style={styles.bulletRow}>
-              <Ionicons name="checkmark-circle-outline" size={18} color={accent} />
-              <Text style={[theme.typography.body, { color: theme.colors.textSecondary, flex: 1 }]}>
-                {obj}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </GlassCard>
+      {chapter.learningObjectives.length > 0 ? (
+        <GlassCard style={styles.cardGap}>
+          <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 10 }]}>
+            Learning Objectives
+          </Text>
+          <View style={{ gap: 8 }}>
+            {chapter.learningObjectives.map((obj) => (
+              <View key={obj} style={styles.bulletRow}>
+                <Ionicons name="checkmark-circle-outline" size={18} color={accent} />
+                <Text style={[theme.typography.body, { color: theme.colors.textSecondary, flex: 1 }]}>
+                  {obj}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </GlassCard>
+      ) : null}
 
       {/* Detailed Topic Explanations */}
       {chapter.sections.map((sec) => (
@@ -306,76 +324,420 @@ export default function ChapterDetailScreen() {
       ) : null}
 
       {/* Worked Example */}
-      <GlassCard accentColor={theme.colors.secondary} style={styles.cardGap}>
-        <Badge label="WORKED EXAMPLE" color={theme.colors.secondary} />
-        <Text style={[theme.typography.bodyMedium, { color: theme.colors.text, marginTop: 10 }]}>
-          {chapter.workedExample.problem}
-        </Text>
-        <View style={{ gap: 6, marginTop: 10 }}>
-          {chapter.workedExample.steps.map((step, i) => (
-            <Text key={step} style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
-              {i + 1}. {step}
-            </Text>
-          ))}
-        </View>
-        <View
-          style={[
-            styles.answerBox,
-            { backgroundColor: theme.colors.secondarySoft, borderColor: theme.colors.secondary },
-          ]}>
-          <Text style={[theme.typography.bodyMedium, { color: theme.colors.secondary }]}>
-            Answer: {chapter.workedExample.answer}
+      {chapter.workedExample.problem ? (
+        <GlassCard accentColor={theme.colors.secondary} style={styles.cardGap}>
+          <Badge label="WORKED EXAMPLE" color={theme.colors.secondary} />
+          <Text style={[theme.typography.bodyMedium, { color: theme.colors.text, marginTop: 10 }]}>
+            {chapter.workedExample.problem}
           </Text>
-        </View>
-      </GlassCard>
-
-      {/* Real-World Applications */}
-      <GlassCard style={styles.cardGap}>
-        <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 10 }]}>
-          Real-World Applications
-        </Text>
-        <View style={{ gap: 8 }}>
-          {chapter.applications.map((app) => (
-            <View key={app} style={styles.bulletRow}>
-              <Ionicons name="flask-outline" size={17} color={theme.colors.primary} />
-              <Text style={[theme.typography.body, { color: theme.colors.textSecondary, flex: 1 }]}>
-                {app}
+          {chapter.workedExample.steps.length > 0 ? (
+            <View style={{ gap: 6, marginTop: 10 }}>
+              {chapter.workedExample.steps.map((step, i) => (
+                <Text
+                  key={step}
+                  style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+                  {i + 1}. {step}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+          {chapter.workedExample.answer ? (
+            <View
+              style={[
+                styles.answerBox,
+                { backgroundColor: theme.colors.secondarySoft, borderColor: theme.colors.secondary },
+              ]}>
+              <Text style={[theme.typography.bodyMedium, { color: theme.colors.secondary }]}>
+                Answer: {chapter.workedExample.answer}
               </Text>
             </View>
-          ))}
-        </View>
-      </GlassCard>
+          ) : null}
+        </GlassCard>
+  ) : null}
+
+      {/* Practice Questions */}
+      {chapter.practiceQuestions && chapter.practiceQuestions.length > 0 ? (
+        <GlassCard style={styles.cardGap}>
+          <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 10 }]}>
+            Practice Questions
+          </Text>
+          <View style={{ gap: 10 }}>
+            {chapter.practiceQuestions.map((item, index) => (
+              <View
+                key={item.question}
+                style={[
+                  styles.innerBox,
+                  {
+                    backgroundColor: theme.colors.backgroundSecondary,
+                    borderColor: theme.colors.glassBorder,
+                  },
+                ]}>
+                <Text style={[theme.typography.bodyMedium, { color: accent }]}>
+                  {index + 1}. {item.question}
+                </Text>
+                {revealedPracticeIndexes.has(index) ? (
+                  <Text
+                    style={[
+                      theme.typography.caption,
+                      { color: theme.colors.success, marginTop: 8, fontWeight: '700' },
+                    ]}>
+                    Answer: {item.answer}
+                  </Text>
+                ) : (
+                  Platform.OS === 'web' ? (
+                    <details
+                      style={{
+                        marginTop: 8,
+                        padding: '6px 10px',
+                        borderRadius: 10,
+                        border: `1px solid ${theme.colors.primary}`,
+                        background: theme.colors.surface,
+                        color: theme.colors.primary,
+                      }}>
+                      <summary style={{ cursor: 'pointer', fontWeight: 700 }}>
+                        Reveal Answer
+                      </summary>
+                      <div style={{ marginTop: 8, color: theme.colors.success, fontWeight: 700 }}>
+                        Answer: {item.answer}
+                      </div>
+                    </details>
+                  ) : (
+                    <Pressable
+                      onPress={() =>
+                        setRevealedPracticeIndexes((current) => {
+                          const next = new Set(current);
+                          next.add(index);
+                          return next;
+                        })
+                      }
+                      style={[
+                        styles.revealAnswerBtn,
+                        {
+                          backgroundColor: theme.colors.surface,
+                          borderColor: theme.colors.primary,
+                        },
+                      ]}>
+                      <Ionicons name="eye-outline" size={15} color={theme.colors.primary} />
+                      <Text style={[theme.typography.caption, { color: theme.colors.primary, fontWeight: '700' }]}>
+                        Reveal Answer
+                      </Text>
+                    </Pressable>
+                  )
+                )}
+              </View>
+            ))}
+          </View>
+        </GlassCard>
+      ) : null}
+
+      {/* Practice MCQs */}
+      {chapter.mcqs && chapter.mcqs.length > 0 ? (
+        <GlassCard style={styles.cardGap}>
+          <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 10 }]}>
+            Practice MCQs
+          </Text>
+          <View style={{ gap: 10 }}>
+            {chapter.mcqs.map((item, index) => (
+              <View
+                key={item.question}
+                style={[
+                  styles.innerBox,
+                  {
+                    backgroundColor: theme.colors.backgroundSecondary,
+                    borderColor: theme.colors.glassBorder,
+                  },
+                ]}>
+                <Text style={[theme.typography.bodyMedium, { color: accent }]}>
+                  {index + 1}. {item.question}
+                </Text>
+                <View style={{ gap: 7, marginTop: 8 }}>
+                  {item.options.map((option) => (
+                    (() => {
+                      const selected = mcqSelections[index] === option;
+                      const correct = option === item.answer;
+                      const showCorrect = mcqSubmitted && correct;
+                      const showWrong = mcqSubmitted && selected && !correct;
+                      if (Platform.OS === 'web') {
+                        return (
+                          <label
+                            key={option}
+                            style={{
+                              minHeight: 44,
+                              width: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              padding: '8px 10px',
+                              borderRadius: 10,
+                              border: `1px solid ${
+                                showCorrect
+                                  ? theme.colors.success
+                                  : showWrong
+                                    ? theme.colors.error
+                                    : selected
+                                      ? theme.colors.primary
+                                      : theme.colors.glassBorder
+                              }`,
+                              background:
+                                showCorrect
+                                  ? `${theme.colors.success}18`
+                                  : showWrong
+                                    ? `${theme.colors.error}18`
+                                    : selected
+                                      ? theme.colors.primarySoft
+                                      : theme.colors.surface,
+                              color: theme.colors.text,
+                              textAlign: 'left',
+                              cursor: mcqSubmitted ? 'default' : 'pointer',
+                              fontWeight: selected ? 700 : 500,
+                            }}>
+                            <input
+                              type="radio"
+                              name={`mcq-${chapter.id}-${index}`}
+                              value={option}
+                              checked={selected}
+                              disabled={mcqSubmitted}
+                              onChange={() =>
+                                setMcqSelections((current) => ({ ...current, [index]: option }))
+                              }
+                            />
+                            {option}
+                          </label>
+                        );
+                      }
+                      return (
+                        <Pressable
+                          key={option}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected, disabled: mcqSubmitted }}
+                          disabled={mcqSubmitted}
+                          onPress={() =>
+                            setMcqSelections((current) => ({ ...current, [index]: option }))
+                          }
+                          onPressIn={() =>
+                            setMcqSelections((current) => ({ ...current, [index]: option }))
+                          }
+                          style={[
+                            styles.mcqOption,
+                            {
+                              backgroundColor: showCorrect
+                                ? `${theme.colors.success}18`
+                                : showWrong
+                                    ? `${theme.colors.error}18`
+                                  : selected
+                                    ? theme.colors.primarySoft
+                                    : theme.colors.surface,
+                              borderColor: showCorrect
+                                ? theme.colors.success
+                                : showWrong
+                                  ? theme.colors.error
+                                  : selected
+                                    ? theme.colors.primary
+                                    : theme.colors.glassBorder,
+                            },
+                          ]}>
+                          <Ionicons
+                            name={
+                              showCorrect
+                                ? 'checkmark-circle'
+                                : showWrong
+                                  ? 'close-circle'
+                                  : selected
+                                    ? 'radio-button-on'
+                                    : 'radio-button-off'
+                            }
+                            size={17}
+                            color={
+                              showCorrect
+                                ? theme.colors.success
+                                : showWrong
+                                  ? theme.colors.error
+                                  : selected
+                                    ? theme.colors.primary
+                                    : theme.colors.textMuted
+                            }
+                          />
+                          <Text
+                            style={[
+                              theme.typography.caption,
+                              {
+                                color: theme.colors.text,
+                                flex: 1,
+                                fontWeight: selected ? '700' : '500',
+                              },
+                            ]}>
+                            {option}
+                          </Text>
+                        </Pressable>
+                      );
+                    })()
+                  ))}
+                </View>
+                {Platform.OS === 'web' ? (
+                  <View style={{ marginTop: 8 }}>
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.success, fontWeight: '700' },
+                      ]}>
+                      Answer: {item.answer}
+                    </Text>
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.textSecondary, marginTop: 3 },
+                      ]}>
+                      {item.explanation}
+                    </Text>
+                  </View>
+                ) : mcqSubmitted ? (
+                  <View style={{ marginTop: 8 }}>
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        {
+                          color:
+                            mcqSelections[index] === item.answer
+                              ? theme.colors.success
+                              : theme.colors.error,
+                          fontWeight: '700',
+                        },
+                      ]}>
+                      {mcqSelections[index] === item.answer ? 'Correct' : 'Incorrect'} · Answer: {item.answer}
+                    </Text>
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.textSecondary, marginTop: 3 },
+                      ]}>
+                      {item.explanation}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            ))}
+          </View>
+          {mcqSubmitted ? (
+            <View
+              style={[
+                styles.answerBox,
+                { backgroundColor: theme.colors.primarySoft, borderColor: theme.colors.primary },
+              ]}>
+              <Text style={[theme.typography.bodyMedium, { color: theme.colors.primary }]}>
+                Score: {chapter.mcqs.filter((item, index) => mcqSelections[index] === item.answer).length}/{chapter.mcqs.length}
+              </Text>
+            </View>
+          ) : Platform.OS === 'web' ? null : (
+            <Pressable
+              onPress={() => setMcqSubmitted(true)}
+              style={[
+                styles.submitMcqBtn,
+                {
+                  backgroundColor: theme.colors.primary,
+                  opacity: 1,
+                },
+              ]}>
+              <Text style={{ color: '#04111E', fontWeight: '700' }}>Submit Answers</Text>
+            </Pressable>
+          )}
+        </GlassCard>
+      ) : null}
+
+      {/* Real-World Applications */}
+      {chapter.applications.length > 0 ? (
+        <GlassCard style={styles.cardGap}>
+          <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 10 }]}>
+            Real-World Applications
+          </Text>
+          <View style={{ gap: 8 }}>
+            {chapter.applications.map((app) => (
+              <View key={app} style={styles.bulletRow}>
+                <Ionicons name="flask-outline" size={17} color={theme.colors.primary} />
+                <Text style={[theme.typography.body, { color: theme.colors.textSecondary, flex: 1 }]}>
+                  {app}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </GlassCard>
+      ) : null}
 
       {/* Important Notes & Verification */}
-      <GlassCard accentColor={theme.colors.warning} style={styles.cardGap}>
-        <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 8 }]}>
-          Important Notes
-        </Text>
-        <View style={{ gap: 6 }}>
-          {chapter.importantNotes.map((note) => (
-            <Text key={note} style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
-              • {note}
-            </Text>
-          ))}
-          <Text style={[theme.typography.caption, { color: theme.colors.warning, marginTop: 4 }]}>
-            Scope & Verification: {chapter.verificationNote}
+      {(chapter.importantNotes.length > 0 || chapter.verificationNote) ? (
+        <GlassCard accentColor={theme.colors.warning} style={styles.cardGap}>
+          <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 8 }]}>
+            Important Notes
           </Text>
-        </View>
-      </GlassCard>
+          <View style={{ gap: 6 }}>
+            {chapter.importantNotes.map((note) => (
+              <Text key={note} style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+                • {note}
+              </Text>
+            ))}
+            {chapter.verificationNote ? (
+              <Text style={[theme.typography.caption, { color: theme.colors.warning, marginTop: 4 }]}>
+                Scope & Verification: {chapter.verificationNote}
+              </Text>
+            ) : null}
+          </View>
+        </GlassCard>
+      ) : null}
 
       {/* References & Sources */}
-      <GlassCard style={styles.cardGap}>
-        <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 8 }]}>
-          References & Sources
-        </Text>
-        <View style={{ gap: 6 }}>
-          {chapter.sources.map((src) => (
-            <Text key={src.title} style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
-              • {src.title} — {src.reference}
-            </Text>
-          ))}
+      {chapter.sources.length > 0 ? (
+        <GlassCard style={styles.cardGap}>
+          <Text style={[theme.typography.h3, { color: theme.colors.text, marginBottom: 8 }]}>
+            References & Sources
+          </Text>
+          <View style={{ gap: 6 }}>
+            {chapter.sources.map((src) => (
+              <Text key={src.title} style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+                • {src.title} — {src.reference}
+              </Text>
+            ))}
+          </View>
+        </GlassCard>
+      ) : null}
+
+      {/* Previous / Next Chapter Navigation */}
+      {previousChapter || nextChapter ? (
+        <View style={styles.chapterNavRow}>
+          {previousChapter ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(`/learn/chapter/${previousChapter.id}` as never)}
+              style={[
+                styles.chapterNavBtn,
+                { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder },
+              ]}>
+              <Ionicons name="chevron-back" size={18} color={accent} />
+              <View style={{ flex: 1 }}>
+                <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>Previous</Text>
+                <Text numberOfLines={2} style={[theme.typography.caption, { color: theme.colors.text, marginTop: 2 }]}>
+                  {previousChapter.title}
+                </Text>
+              </View>
+            </Pressable>
+          ) : <View style={styles.chapterNavPlaceholder} />}
+          {nextChapter ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(`/learn/chapter/${nextChapter.id}` as never)}
+              style={[
+                styles.chapterNavBtn,
+                { backgroundColor: theme.colors.surface, borderColor: theme.colors.glassBorder },
+              ]}>
+              <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>Next</Text>
+                <Text numberOfLines={2} style={[theme.typography.caption, { color: theme.colors.text, marginTop: 2, textAlign: 'right' }]}>
+                  {nextChapter.title}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={accent} />
+            </Pressable>
+          ) : <View style={styles.chapterNavPlaceholder} />}
         </View>
-      </GlassCard>
+      ) : null}
 
       {/* Action Buttons: Mark Completed & Ask AI Tutor */}
       <View style={styles.actionsWrap}>
@@ -479,6 +841,51 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
+  },
+  revealAnswerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    minHeight: 36,
+    marginTop: 8,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  mcqOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 44,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  submitMcqBtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 46,
+    marginTop: 12,
+    borderRadius: 12,
+  },
+  chapterNavRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 14,
+  },
+  chapterNavBtn: {
+    flex: 1,
+    minHeight: 72,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  chapterNavPlaceholder: {
+    flex: 1,
   },
   actionsWrap: {
     gap: 10,

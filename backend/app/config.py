@@ -1,4 +1,7 @@
 from functools import lru_cache
+from pathlib import Path
+
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,10 +12,13 @@ class Settings(BaseSettings):
     jwt_access_token_minutes: int = 30
     jwt_refresh_token_days: int = 7
 
-    gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
-    gemini_fallback_model: str = "gemini-2.5-flash-lite"
-    gemini_timeout_seconds: float = 25.0
+    gemini_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("GEMINI_API_KEY", "EXPO_PUBLIC_GEMINI_API_KEY"),
+    )
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_fallback_model: str = "gemini-3.8-flash"
+    gemini_timeout_seconds: float = 10.0
 
     cors_origins: str = "http://localhost:8081,http://localhost:19006,http://10.0.2.2:8081"
     external_http_timeout_seconds: float = 12.0
@@ -22,8 +28,10 @@ class Settings(BaseSettings):
     chem_news_rss_url: str = "https://www.sciencedaily.com/rss/matter_energy/chemistry.xml"
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        # Resolve backend/.env relative to this file, not the process working directory.
+        env_file=Path(__file__).resolve().parents[1] / ".env",
         env_file_encoding="utf-8",
+        populate_by_name=True,
         extra="ignore",
     )
 

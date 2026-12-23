@@ -75,6 +75,17 @@ export default function VirtualLabHubScreen() {
     [recentIds]
   );
 
+  const openExperimentInWorkspace = useCallback(async (expId: string) => {
+    try {
+      const updated = [expId, ...recentIds.filter((id) => id !== expId)].slice(0, 10);
+      setRecentIds(updated);
+      await AsyncStorage.setItem(RECENT_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore storage error
+    }
+    router.push(`/virtual-lab/room?experimentId=${expId}` as never);
+  }, [recentIds]);
+
   return (
     <ScreenContainer>
       {/* Top Bar */}
@@ -318,9 +329,7 @@ export default function VirtualLabHubScreen() {
             {recentExperiments.slice(0, 5).map((exp) => (
               <Pressable
                 key={`recent-${exp.id}`}
-                onPress={() =>
-                  router.push(`/virtual-lab/experiment/${exp.id}` as never)
-                }
+                onPress={() => openExperimentInWorkspace(exp.id)}
                 style={[
                   styles.recentCard,
                   {
@@ -370,9 +379,7 @@ export default function VirtualLabHubScreen() {
             return (
               <Pressable
                 key={exp.id}
-                onPress={() =>
-                  router.push(`/virtual-lab/experiment/${exp.id}` as never)
-                }
+                onPress={() => openExperimentInWorkspace(exp.id)}
               >
                 <GlassCard style={styles.expCard}>
                   <View style={styles.expHeader}>

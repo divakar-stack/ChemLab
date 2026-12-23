@@ -223,6 +223,13 @@ export async function getOfflineCompoundByCidOrId(
         );
         if (row) return { ...row, source: 'pubchem-cache' };
       }
+      if (identifier.name) {
+        const row = await cacheDb.getFirstAsync<Omit<OfflineCompoundRecord, 'source'>>(
+          'SELECT * FROM cached_compounds WHERE LOWER(name) = LOWER(?) LIMIT 1',
+          [identifier.name]
+        );
+        if (row) return { ...row, source: 'pubchem-cache' };
+      }
     } catch {
       // Ignore
     }
@@ -307,4 +314,150 @@ export async function fetchAndCacheOnlineCompound(
     ...record,
     source: 'pubchem-cache',
   };
+}
+
+const memoryCompoundCache = new Map<string, OfflineCompoundRecord>();
+
+async function fetchDirectPubChemSdf(name: string): Promise<OfflineCompoundRecord | null> {
+  const cleanName = name.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  const candidates = cleanName && cleanName !== name ? [name, cleanName] : [name];
+
+  for (const queryName of candidates) {
+    const encoded = encodeURIComponent(queryName);
+    let sdfText: string | null = null;
+    try {
+      const res3d = await fetch(
+        `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encoded}/SDF?record_type=3d`
+      );
+      if (res3d.ok) {
+        const txt = await res3d.text();
+        if (txt.includes('V2000')) sdfText = txt;
+      }
+    } catch {
+      // Ignore 3D fetch error, try 2D below
+    }
+
+    if (!sdfText) {
+      try {
+        const res2d = await fetch(
+          `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encoded}/SDF?record_type=2d`
+        );
+        if (res2d.ok) {
+          const txt = await res2d.text();
+          if (txt.includes('V2000')) sdfText = txt;
+        }
+      } catch {
+        // Continue to next candidate
+      }
+    }
+
+    if (!sdfText) continue;
+
+    let cid: number | null = null;
+    let formula = '';
+    let mw: number | null = null;
+    let smiles: string | null = null;
+    let iupac: string | null = null;
+
+    try {
+      const propRes = await fetch(
+        `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encoded}/property/MolecularFormula,MolecularWeight,CanonicalSMILES,IUPACName/JSON`
+      );
+      if (propRes.ok) {
+        const json = await propRes.json();
+        const props = json?.PropertyTable?.Properties?.[0];
+        if (props) {
+          cid = typeof props.CID === 'number' ? props.CID : null;
+          formula = typeof props.MolecularFormula === 'string' ? props.MolecularFormula : '';
+          mw = props.MolecularWeight ? Number(props.MolecularWeight) : null;
+          smiles = typeof props.CanonicalSMILES === 'string' ? props.CanonicalSMILES : null;
+          iupac = typeof props.IUPACName === 'string' ? props.IUPACName : null;
+        }
+      }
+    } catch {
+      // SDF is still valid even if property JSON fails
+    }
+
+    return {
+      id: Date.now(),
+      cid,
+      name,
+      iupac_name: iupac,
+      formula,
+      molecular_weight: Number.isFinite(mw) ? mw : null,
+      smiles,
+      category: 'PubChem Lookup',
+      academic_level: 'Online Cache',
+      atom_count: 0,
+      sdf_3d: sdfText,
+      description: 'Resolved from PubChem PUG REST.',
+      source: 'pubchem-cache',
+    };
+  }
+
+  return null;
+}
+
+export async function resolveCompoundStructure(
+  name: string,
+  cid?: number | null
+): Promise<OfflineCompoundRecord | null> {
+  const cacheKey = `${name.toLowerCase()}::${cid ?? ''}`;
+  const memHit = memoryCompoundCache.get(cacheKey);
+  if (memHit) return memHit;
+
+  // 1. Offline SQLite bundle & local SQLite cache
+  const localHit = await getOfflineCompoundByCidOrId({
+    cid: cid ?? null,
+    name,
+  });
+  if (localHit && localHit.sdf_3d) {
+    memoryCompoundCache.set(cacheKey, localHit);
+    return localHit;
+  }
+
+  // 2. Backend hybrid API (/api/pubchem/search) if reachable
+  try {
+    const backendHit = await fetchAndCacheOnlineCompound(name);
+    if (backendHit && backendHit.sdf_3d) {
+      memoryCompoundCache.set(cacheKey, backendHit);
+      return backendHit;
+    }
+  } catch {
+    // Fall through to direct PubChem PUG REST
+  }
+
+  // 3. Direct PubChem PUG REST SDF (3D preferred, 2D fallback)
+  const directHit = await fetchDirectPubChemSdf(name);
+  if (directHit && directHit.sdf_3d) {
+    memoryCompoundCache.set(cacheKey, directHit);
+    const cacheDb = await getCacheDb();
+    if (cacheDb) {
+      try {
+        await cacheDb.runAsync(
+          `INSERT OR REPLACE INTO cached_compounds
+           (cid, name, iupac_name, formula, molecular_weight, smiles, category, academic_level, atom_count, sdf_3d, description)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            directHit.cid,
+            directHit.name,
+            directHit.iupac_name,
+            directHit.formula,
+            directHit.molecular_weight,
+            directHit.smiles,
+            directHit.category,
+            directHit.academic_level,
+            directHit.atom_count,
+            directHit.sdf_3d,
+            directHit.description,
+          ]
+        );
+      } catch {
+        // Ignore cache write error
+      }
+    }
+    return directHit;
+  }
+
+  return localHit;
 }

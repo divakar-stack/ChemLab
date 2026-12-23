@@ -44,6 +44,33 @@ class ChatResponse(BaseModel):
     latency_ms: int
 
 
+class ChemistryHistoryMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class ChemistryAIRequest(BaseModel):
+    prompt: str = Field(..., min_length=1, max_length=4000)
+    mode: Literal["tutor", "mechanism", "mistake-analyzer", "lab-report", "lab-partner"]
+    history: list[ChemistryHistoryMessage] = Field(default_factory=list, max_length=6)
+
+
+class ChemistryMechanismStep(BaseModel):
+    stepNumber: int
+    title: str
+    electronFlow: str
+    intermediateOrState: str
+    explanation: str
+
+
+class ChemistryAIResponse(BaseModel):
+    text: str
+    mode: Literal["tutor", "mechanism", "mistake-analyzer", "lab-report", "lab-partner"]
+    model: str
+    detected_language: Literal["english", "tamil", "tanglish"] = "english"
+    steps: list[ChemistryMechanismStep] = Field(default_factory=list)
+
+
 class ConversationSummary(BaseModel):
     id: str
     title: str
